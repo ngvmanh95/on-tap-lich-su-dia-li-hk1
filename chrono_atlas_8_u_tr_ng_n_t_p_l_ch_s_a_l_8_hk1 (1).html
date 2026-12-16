@@ -1,0 +1,2230 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CHRONO ATLAS 8 — Đấu Trường Ôn Tập Lịch Sử & Địa Lí 8 HK1</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #081018;
+      color: #f1f5f9;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .atlas-bg {
+      background-image:
+        radial-gradient(circle at 14% 16%, rgba(16, 185, 129, 0.14), transparent 38%),
+        radial-gradient(circle at 86% 18%, rgba(245, 158, 11, 0.14), transparent 40%),
+        radial-gradient(circle at 50% 90%, rgba(14, 165, 233, 0.12), transparent 45%),
+        linear-gradient(rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.86);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.17);
+    }
+    .glass-card-hover {
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .glass-card-hover:hover {
+      transform: translateY(-2px);
+      border-color: rgba(16, 185, 129, 0.5);
+      box-shadow: 0 12px 30px -10px rgba(16, 185, 129, 0.24);
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .anim-shake { animation: shake 0.38s ease-in-out; }
+    @keyframes popIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .anim-pop { animation: popIn 0.22s ease-out; }
+    @keyframes bossFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .boss-float { animation: bossFloat 2.4s ease-in-out infinite; }
+    @keyframes bossHit {
+      0% { transform: scale(1); filter: brightness(1); }
+      25% { transform: scale(0.92) translateX(6px); filter: brightness(2.2) saturate(2); }
+      60% { transform: scale(1.03) translateX(-5px); filter: brightness(1.4); }
+      100% { transform: scale(1); filter: brightness(1); }
+    }
+    .anim-boss-hit { animation: bossHit 0.42s ease-out; }
+    .option-btn { transition: all 0.15s ease; }
+    .option-btn:not(:disabled):hover {
+      border-color: rgba(16, 185, 129, 0.75);
+      background: rgba(30, 41, 59, 0.95);
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #cert-printable, #cert-printable * { visibility: visible; }
+      #cert-printable {
+        position: fixed;
+        inset: 0;
+        margin: 0;
+        background: #0f172a !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body class="atlas-bg antialiased selection:bg-emerald-500/30 selection:text-emerald-100">
+
+  <!-- TOP HEADER -->
+  <header id="app-header" class="hidden sticky top-0 z-40 border-b border-slate-800/90 bg-slate-950/90 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
+      <button id="btn-logo-home" type="button" class="flex items-center gap-2 text-left group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 group-hover:scale-105 transition">
+          <i data-lucide="compass" class="w-5 h-5 text-white"></i>
+        </div>
+        <div class="leading-tight">
+          <div class="font-extrabold text-sm sm:text-base tracking-tight bg-gradient-to-r from-emerald-300 to-amber-300 bg-clip-text text-transparent">CHRONO ATLAS 8</div>
+          <div class="text-[11px] text-slate-400 hidden sm:block">Lịch sử &amp; Địa lí 8 • HK1</div>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-1.5 sm:gap-2.5">
+        <div id="hdr-student" class="hidden md:flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900 border border-slate-700/80 text-xs font-medium text-slate-200">
+          <i data-lucide="user-check" class="w-3.5 h-3.5 text-emerald-400"></i>
+          <span id="hdr-name">Học sinh</span>
+          <span class="text-slate-500">•</span>
+          <span id="hdr-class" class="text-emerald-300 font-semibold">8A1</span>
+        </div>
+
+        <div class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold" title="Tổng điểm kinh nghiệm">
+          <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+          <span id="hdr-xp">0</span>
+          <span class="hidden sm:inline">XP</span>
+        </div>
+
+        <div class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold" title="Tiến độ hoàn thành đề cương">
+          <i data-lucide="target" class="w-3.5 h-3.5"></i>
+          <span id="hdr-mastery">0%</span>
+        </div>
+
+        <button id="btn-sound-toggle" type="button" class="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-300 hover:text-emerald-300 transition" title="Bật/Tắt âm thanh">
+          <i data-lucide="volume-2" class="w-4 h-4"></i>
+        </button>
+
+        <button id="btn-switch-user" type="button" class="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-300 hover:text-emerald-300 transition" title="Đổi học sinh">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-6xl mx-auto px-3 sm:px-5 py-5 sm:py-7">
+
+    <!-- VIEW 1: LOGIN -->
+    <section id="view-login" class="min-h-[82vh] flex items-center justify-center">
+      <div class="w-full max-w-lg glass-card rounded-3xl p-6 sm:p-8 shadow-2xl shadow-emerald-950/30 anim-pop">
+        <div class="flex flex-col items-center text-center mb-6">
+          <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-400 via-teal-500 to-amber-500 flex items-center justify-center shadow-xl shadow-emerald-500/30 mb-4">
+            <i data-lucide="globe-2" class="w-9 h-9 text-slate-950"></i>
+          </div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-semibold tracking-wide uppercase mb-2">
+            Lịch Sử &amp; Địa Lí 8 • Cuối HK1 (2026–2027)
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white">CHRONO ATLAS 8</h1>
+          <p class="text-sm text-slate-300 mt-1.5 max-w-sm">
+            Chinh phục trọn bộ <strong class="text-emerald-300">44 Trắc nghiệm</strong>, <strong class="text-cyan-300">6 Đúng/Sai</strong>, <strong class="text-amber-300">8 Trả lời ngắn</strong>, <strong class="text-indigo-300">7 Tự luận</strong> &amp; <strong class="text-rose-300">7 Boss Sử-Địa</strong>!
+          </p>
+        </div>
+
+        <form id="login-form" class="space-y-4">
+          <div>
+            <label for="input-name" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Họ và tên học sinh *</label>
+            <input id="input-name" type="text" required maxlength="45" placeholder="Ví dụ: Lê Hoàng Bảo"
+              class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/30 transition text-sm sm:text-base" />
+          </div>
+          <div>
+            <label for="input-class" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Lớp *</label>
+            <input id="input-class" type="text" required maxlength="15" placeholder="Ví dụ: 8A3"
+              class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/30 transition text-sm sm:text-base" />
+          </div>
+          <p id="login-error" class="hidden text-xs text-rose-400 font-medium"></p>
+          <button type="submit" class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-black text-base shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2 transition active:scale-[0.99]">
+            <span>Khởi Hành Đấu Trường</span>
+            <i data-lucide="arrow-right" class="w-5 h-5"></i>
+          </button>
+        </form>
+
+        <div id="saved-profiles-wrap" class="hidden mt-6 pt-5 border-t border-slate-800">
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5">Hồ sơ đã lưu trên máy này</div>
+          <div id="saved-profiles-list" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: HUB / MISSION CONTROL -->
+    <section id="view-hub" class="hidden space-y-6 anim-pop">
+
+      <!-- HERO PROGRESS DASHBOARD -->
+      <div class="glass-card rounded-3xl p-5 sm:p-6 relative overflow-hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <div class="lg:col-span-4 flex items-center gap-4">
+            <div class="relative w-24 h-24 shrink-0">
+              <svg class="w-24 h-24 -rotate-90" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="42" stroke="rgba(148,163,184,0.18)" stroke-width="9" fill="none" />
+                <circle id="hub-ring-circle" cx="50" cy="50" r="42" stroke="url(#gradRing)" stroke-width="9" fill="none"
+                  stroke-linecap="round" stroke-dasharray="263.89" stroke-dashoffset="263.89" style="transition: stroke-dashoffset 0.7s ease;" />
+                <defs>
+                  <linearGradient id="gradRing" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#10b981" />
+                    <stop offset="100%" stop-color="#f59e0b" />
+                  </linearGradient>
+                </defs>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="hub-mastery-pct" class="text-xl font-black text-white">0%</span>
+                <span class="text-[10px] font-semibold text-emerald-300 uppercase">Tiến độ</span>
+              </div>
+            </div>
+            <div>
+              <div id="hub-rank-badge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-bold mb-1">
+                Nhà Thám Hiểm Trẻ
+              </div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-white leading-snug">
+                Chào <span id="hub-student-name" class="text-emerald-300">bạn</span>!
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
+                Hoàn thành <strong id="hub-mastered-count" class="text-emerald-300">0</strong>/65 mục • Hạ <strong id="hub-boss-count" class="text-rose-300">0</strong>/7 Boss.
+              </p>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 grid grid-cols-3 gap-2.5">
+            <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-3 text-center">
+              <div class="text-xs text-slate-400 font-medium">Câu hay sai</div>
+              <div id="hub-wrong-count" class="text-xl sm:text-2xl font-black text-rose-400 mt-0.5">0</div>
+              <div class="text-[11px] text-slate-500">cần xử lý</div>
+            </div>
+            <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-3 text-center">
+              <div class="text-xs text-slate-400 font-medium">Combo kỷ lục</div>
+              <div id="hub-best-streak" class="text-xl sm:text-2xl font-black text-amber-400 mt-0.5">0</div>
+              <div class="text-[11px] text-slate-500">đúng liên tiếp</div>
+            </div>
+            <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-3 text-center">
+              <div class="text-xs text-slate-400 font-medium">Tổng XP</div>
+              <div id="hub-total-xp" class="text-xl sm:text-2xl font-black text-cyan-300 mt-0.5">0</div>
+              <div class="text-[11px] text-slate-500">điểm thưởng</div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-3 flex flex-col gap-2">
+            <button id="btn-open-cert" type="button" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500/20 to-yellow-500/20 hover:from-amber-500/30 hover:to-yellow-500/30 border border-amber-400/40 text-amber-200 font-bold text-sm flex items-center justify-center gap-2 transition">
+              <i data-lucide="award" class="w-4 h-4 text-amber-400"></i>
+              <span>Chứng Nhận 100%</span>
+            </button>
+            <button id="btn-open-matrix" type="button" class="w-full py-2.5 px-4 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-700 text-slate-200 font-semibold text-sm flex items-center justify-center gap-2 transition">
+              <i data-lucide="grid-3x3" class="w-4 h-4 text-emerald-400"></i>
+              <span>Bản Đồ 65 Mục</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6 QUICK PLAY MODES -->
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+            <i data-lucide="flame" class="w-5 h-5 text-emerald-400"></i>
+            Chế Độ Đấu Trường
+          </h3>
+          <span class="text-xs text-slate-400">Tự động xáo trộn câu hỏi &amp; đáp án mỗi lượt</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+
+          <!-- BOSS RAID -->
+          <button id="mode-boss-raid" type="button" class="glass-card glass-card-hover rounded-2xl p-4 text-left flex flex-col justify-between gap-3 border-rose-500/40 bg-gradient-to-br from-rose-950/45 via-slate-900/90 to-amber-950/30">
+            <div class="flex items-start justify-between gap-2">
+              <div class="w-10 h-10 rounded-xl bg-rose-500/25 text-rose-300 flex items-center justify-center shrink-0 border border-rose-400/30">
+                <i data-lucide="swords" class="w-5 h-5"></i>
+              </div>
+              <span id="badge-boss-mode" class="px-2.5 py-0.5 rounded-full bg-rose-500/25 text-rose-200 text-[11px] font-extrabold border border-rose-400/30">0/7 Boss</span>
+            </div>
+            <div>
+              <div class="font-extrabold text-white text-base flex items-center gap-1.5">
+                <span>Đấu Boss Sử - Địa</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-500 text-white uppercase font-black">HOT</span>
+              </div>
+              <p class="text-xs text-slate-300 mt-1">So tài 6 Boss Chặng &amp; Siêu Trùm CHRONO OVERLORD! Trả lời đúng rút HP Boss, sai mất 1 tim.</p>
+            </div>
+          </button>
+
+          <!-- FULL 58 MODE -->
+          <button id="mode-full-58" type="button" class="glass-card glass-card-hover rounded-2xl p-4 text-left flex flex-col justify-between gap-3 border-emerald-500/40 bg-gradient-to-br from-emerald-950/35 via-slate-900/90 to-slate-900">
+            <div class="flex items-start justify-between gap-2">
+              <div class="w-10 h-10 rounded-xl bg-emerald-500/25 text-emerald-300 flex items-center justify-center shrink-0 border border-emerald-400/30">
+                <i data-lucide="book-open-check" class="w-5 h-5"></i>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 text-[11px] font-extrabold">58 câu</span>
+            </div>
+            <div>
+              <div class="font-extrabold text-white text-base">Chế Độ Full Đề Cương</div>
+              <p class="text-xs text-slate-300 mt-1">Chạy trọn bộ 44 Trắc nghiệm + 6 Đúng/Sai + 8 Trả lời ngắn xáo trộn ngẫu nhiên, kèm Vòng Gỡ Điểm.</p>
+            </div>
+          </button>
+
+          <!-- ESSAY LAB -->
+          <button id="mode-essay-lab" type="button" class="glass-card glass-card-hover rounded-2xl p-4 text-left flex flex-col justify-between gap-3 border-indigo-500/35 bg-gradient-to-br from-indigo-950/35 via-slate-900/90 to-slate-900">
+            <div class="flex items-start justify-between gap-2">
+              <div class="w-10 h-10 rounded-xl bg-indigo-500/25 text-indigo-300 flex items-center justify-center shrink-0 border border-indigo-400/30">
+                <i data-lucide="pen-tool" class="w-5 h-5"></i>
+              </div>
+              <span id="badge-essay-mode" class="px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-200 text-[11px] font-extrabold">0/7 câu</span>
+            </div>
+            <div>
+              <div class="font-extrabold text-white text-base">Xưởng Tự Luận (4 Sử + 3 Địa)</div>
+              <p class="text-xs text-slate-300 mt-1">Luyện 7 câu Tự luận trọng tâm kèm gợi ý tư duy mở, khung nháp tự lưu và đối chiếu đáp án chuẩn.</p>
+            </div>
+          </button>
+
+          <!-- AUTO 100% -->
+          <button id="mode-auto-mastery" type="button" class="glass-card glass-card-hover rounded-2xl p-4 text-left flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="w-10 h-10 rounded-xl bg-cyan-500/20 text-cyan-300 flex items-center justify-center shrink-0">
+                <i data-lucide="target" class="w-5 h-5"></i>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 text-[11px] font-bold">15 câu/lượt</span>
+            </div>
+            <div>
+              <div class="font-extrabold text-white text-base">Chinh Phục 100%</div>
+              <p class="text-xs text-slate-400 mt-1">Tự động gom các câu còn lại (ưu tiên câu hay sai), làm vòng lặp gỡ điểm đến khi đạt 100%.</p>
+            </div>
+          </button>
+
+          <!-- WRONG DRILL -->
+          <button id="mode-wrong-drill" type="button" class="glass-card glass-card-hover rounded-2xl p-4 text-left flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="w-10 h-10 rounded-xl bg-orange-500/20 text-orange-300 flex items-center justify-center shrink-0">
+                <i data-lucide="shield-alert" class="w-5 h-5"></i>
+              </div>
+              <span id="badge-wrong-mode" class="px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-300 text-[11px] font-bold">0 câu</span>
+            </div>
+            <div>
+              <div class="font-extrabold text-white text-base">Diệt Câu Sai</div>
+              <p class="text-xs text-slate-400 mt-1">Ôn tập trung đúng những câu từng làm sai. Đúng lại 2 lần liên tiếp để xóa sổ câu sai!</p>
+            </div>
+          </button>
+
+          <!-- MOCK EXAM -->
+          <button id="mode-mock-exam" type="button" class="glass-card glass-card-hover rounded-2xl p-4 text-left flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center shrink-0">
+                <i data-lucide="clipboard-check" class="w-5 h-5"></i>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[11px] font-bold">15 phút • 10đ</span>
+            </div>
+            <div>
+              <div class="font-extrabold text-white text-base">Thi Thử Cuối HK1</div>
+              <p class="text-xs text-slate-400 mt-1">16 Trắc nghiệm + 2 Đúng/Sai + 4 Trả lời ngắn trong 15 phút (kèm Tự luận đối chiếu). Chuẩn cấu trúc đề!</p>
+            </div>
+          </button>
+
+        </div>
+      </div>
+
+      <!-- 6 UNLOCKED STAGES -->
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+            <i data-lucide="layers" class="w-5 h-5 text-emerald-400"></i>
+            6 Chặng Kiến Thức (Mở Khóa Toàn Bộ)
+          </h3>
+          <button id="btn-reset-progress" type="button" class="text-xs text-slate-400 hover:text-rose-400 flex items-center gap-1 transition">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span>Đặt lại tiến độ</span>
+          </button>
+        </div>
+        <div id="stages-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: GAMEPLAY ARENA -->
+    <section id="view-game" class="hidden max-w-3xl mx-auto space-y-4 anim-pop">
+
+      <!-- STICKY TIMER BAR -->
+      <div id="sticky-timer-bar" class="hidden sticky top-14 z-30 rounded-2xl bg-slate-950/95 border border-rose-500/40 px-4 py-2 flex items-center justify-between gap-3 shadow-lg">
+        <span id="sticky-timer-label" class="text-xs font-bold text-slate-300">Thời gian làm bài còn lại</span>
+        <div class="flex items-center gap-1.5 text-rose-300 font-black text-sm tabular-nums">
+          <i data-lucide="timer" class="w-4 h-4"></i>
+          <span id="sticky-timer-val">15:00</span>
+        </div>
+      </div>
+
+      <!-- BOSS BATTLE BANNER -->
+      <div id="boss-arena-panel" class="hidden glass-card rounded-3xl p-4 sm:p-5 border-rose-500/45 bg-gradient-to-r from-slate-900/95 via-rose-950/35 to-amber-950/30 shadow-xl shadow-rose-950/30">
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+          <div class="sm:col-span-4 space-y-1.5">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span id="boss-player-name" class="text-emerald-300 truncate">Người chơi</span>
+              <span id="boss-hearts-label" class="text-rose-300">5/5 Tim</span>
+            </div>
+            <div id="boss-player-hearts" class="flex items-center gap-1 text-lg"></div>
+            <div id="boss-combat-log" class="text-xs font-extrabold text-amber-300 min-h-[18px]">Sẵn sàng tung đòn!</div>
+          </div>
+
+          <div class="hidden sm:flex sm:col-span-2 flex-col items-center justify-center">
+            <div class="w-10 h-10 rounded-full bg-rose-500/20 border border-rose-400/50 flex items-center justify-center font-black text-rose-300 text-sm">VS</div>
+          </div>
+
+          <div class="sm:col-span-6 flex items-center gap-3.5">
+            <div id="boss-avatar-box" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-slate-950/80 border-2 border-rose-500/50 flex items-center justify-center shrink-0 boss-float shadow-lg shadow-rose-500/20"></div>
+            <div class="flex-1 min-w-0 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <div id="boss-name-label" class="font-black text-sm sm:text-base text-rose-200 truncate">BOSS</div>
+                <span id="boss-hp-text" class="text-xs font-black text-rose-300 tabular-nums shrink-0">100/100 HP</span>
+              </div>
+              <div class="w-full h-3 rounded-full bg-slate-950 border border-slate-800 overflow-hidden">
+                <div id="boss-hp-bar" class="h-full bg-gradient-to-r from-rose-600 via-orange-500 to-amber-400 transition-all duration-300" style="width: 100%"></div>
+              </div>
+              <div id="boss-quote" class="text-[11px] italic text-slate-300 truncate">“Ngươi đủ bản lĩnh vượt qua dòng thời gian này không?”</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game HUD -->
+      <div class="glass-card rounded-2xl p-3.5 sm:p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <button id="btn-exit-game" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold flex items-center gap-1 transition">
+              <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+              <span>Thoát</span>
+            </button>
+            <div>
+              <div id="game-mode-title" class="text-xs sm:text-sm font-bold text-emerald-300">Chinh Phục 100%</div>
+              <div id="game-q-counter" class="text-[11px] text-slate-400">Câu 1 / 15</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-extrabold">
+              <i data-lucide="flame" class="w-3.5 h-3.5"></i>
+              <span id="game-combo-text">Combo 0</span>
+            </div>
+            <div id="game-round-xp" class="px-2.5 py-1 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 text-xs font-bold">
+              +0 XP
+            </div>
+          </div>
+        </div>
+
+        <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+          <div id="game-progress-bar" class="h-full bg-gradient-to-r from-emerald-400 to-amber-400 transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <div id="powerups-bar" class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button id="pu-5050" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-indigo-600/30 border border-slate-700 hover:border-indigo-400/50 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition disabled:opacity-40 disabled:cursor-not-allowed">
+              <i data-lucide="scissors" class="w-3.5 h-3.5 text-indigo-400"></i>
+              <span>50/50</span>
+              <span id="pu-5050-cnt" class="px-1.5 py-0.2 rounded bg-slate-900 text-indigo-300 text-[11px]">2</span>
+            </button>
+            <button id="pu-hint" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-amber-600/30 border border-slate-700 hover:border-amber-400/50 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition disabled:opacity-40 disabled:cursor-not-allowed">
+              <i data-lucide="lightbulb" class="w-3.5 h-3.5 text-amber-400"></i>
+              <span>Gợi ý tư duy</span>
+              <span id="pu-hint-cnt" class="px-1.5 py-0.2 rounded bg-slate-900 text-amber-300 text-[11px]">3</span>
+            </button>
+            <button id="pu-shield" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-emerald-600/30 border border-slate-700 hover:border-emerald-400/50 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition disabled:opacity-40 disabled:cursor-not-allowed">
+              <i data-lucide="shield" class="w-3.5 h-3.5 text-emerald-400"></i>
+              <span>Khiên Bảo Vệ</span>
+              <span id="pu-shield-cnt" class="px-1.5 py-0.2 rounded bg-slate-900 text-emerald-300 text-[11px]">1</span>
+            </button>
+          </div>
+          <span id="q-mastery-tag" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">Câu mới</span>
+        </div>
+      </div>
+
+      <!-- Question Card -->
+      <div id="question-card" class="glass-card rounded-3xl p-5 sm:p-6 space-y-5 shadow-xl">
+        <div class="flex items-center justify-between gap-2">
+          <span id="q-origin-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800/90 border border-slate-700 text-xs font-bold text-emerald-300">
+            Lịch sử • Câu 1
+          </span>
+          <span id="q-retry-badge" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-300 text-xs font-bold">
+            <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+            Vòng Gỡ Điểm
+          </span>
+        </div>
+
+        <div class="space-y-3">
+          <h2 id="q-text" class="text-base sm:text-lg font-bold text-white leading-relaxed"></h2>
+          <div id="q-passage-box" class="hidden rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 text-sm text-slate-200 leading-relaxed space-y-2 italic"></div>
+        </div>
+
+        <div id="hint-box" class="hidden rounded-2xl bg-amber-500/10 border border-amber-400/30 p-3.5 text-sm text-amber-200 flex items-start gap-2.5">
+          <i data-lucide="lightbulb" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
+          <div>
+            <span class="font-bold text-amber-300">Gợi ý tư duy: </span>
+            <span id="hint-text"></span>
+          </div>
+        </div>
+
+        <!-- MCQ Options -->
+        <div id="mcq-options-wrap" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+        <!-- True/False Items -->
+        <div id="tf-items-wrap" class="hidden space-y-3"></div>
+        <div id="tf-submit-wrap" class="hidden pt-1 flex justify-end">
+          <button id="btn-submit-tf" type="button" class="px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-black text-sm shadow-lg flex items-center gap-2 transition disabled:opacity-40 disabled:cursor-not-allowed">
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+            <span>Kiểm Tra 4 Ý Đúng / Sai</span>
+          </button>
+        </div>
+
+        <!-- Short Answer Input -->
+        <div id="short-answer-wrap" class="hidden space-y-3">
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input id="short-input" type="text" placeholder="Nhập số liệu (ví dụ: 4600, 0,89, 7 - 11)..."
+              class="flex-1 px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-500/25 text-base font-bold" />
+            <button id="btn-submit-short" type="button" class="px-6 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-sm shadow-lg transition">
+              Kiểm Tra Đáp Án
+            </button>
+          </div>
+        </div>
+
+        <!-- Feedback Box -->
+        <div id="feedback-box" class="hidden rounded-2xl p-4 space-y-2.5 anim-pop">
+          <div class="flex items-center justify-between gap-2">
+            <div id="feedback-title" class="font-extrabold text-base flex items-center gap-2"></div>
+            <span id="feedback-xp" class="text-xs font-bold px-2.5 py-0.5 rounded-full"></span>
+          </div>
+          <p id="feedback-desc" class="text-sm text-slate-200 leading-relaxed"></p>
+          <div id="feedback-requeue-note" class="hidden text-xs font-semibold text-rose-300 flex items-center gap-1.5">
+            <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
+            <span>Câu này đã được đưa vào Vòng Gỡ Điểm cuối lượt để bạn làm lại!</span>
+          </div>
+          <div class="pt-1 flex justify-end">
+            <button id="btn-next-q" type="button" class="px-5 py-2.5 rounded-xl bg-white text-slate-950 hover:bg-emerald-100 font-extrabold text-sm flex items-center gap-1.5 transition">
+              <span id="btn-next-label">Câu tiếp theo</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center text-[11px] text-slate-500 hidden sm:block">
+        Mẹo: Nhấn <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">1</kbd>–<kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">4</kbd> hoặc <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">A</kbd>–<kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">D</kbd> cho trắc nghiệm, <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">Enter</kbd> để kiểm tra / sang câu tiếp.
+      </div>
+    </section>
+
+    <!-- VIEW 4: ESSAY WORKSHOP -->
+    <section id="view-essay" class="hidden max-w-4xl mx-auto space-y-4 anim-pop">
+      <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <button id="btn-exit-essay" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold flex items-center gap-1 transition">
+            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+            <span>Về Bảng Điều Khiển</span>
+          </button>
+          <div>
+            <div class="font-extrabold text-indigo-300 text-sm sm:text-base">Xưởng Tự Luận Sử - Địa 8 (7 Câu)</div>
+            <div class="text-xs text-slate-400">Tự suy luận, viết nháp rồi đối chiếu đáp án chuẩn của đề cương</div>
+          </div>
+        </div>
+        <div id="essay-tabs" class="flex items-center gap-1.5 flex-wrap"></div>
+      </div>
+
+      <div id="essay-card" class="glass-card rounded-3xl p-5 sm:p-6 space-y-4 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="essay-topic-badge" class="px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-400/35 text-indigo-300 text-xs font-bold">Câu 1</span>
+          <span id="essay-done-badge" class="hidden px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-extrabold">✓ Đã hoàn thành</span>
+        </div>
+
+        <h2 id="essay-question" class="text-base sm:text-lg font-bold text-white leading-relaxed"></h2>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-essay-hint" type="button" class="px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-200 text-xs font-bold flex items-center gap-1.5 transition">
+            <i data-lucide="lightbulb" class="w-4 h-4 text-amber-400"></i>
+            <span>Gợi ý tư duy (Không lộ đáp án)</span>
+          </button>
+          <button id="btn-essay-reveal" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 text-xs font-bold flex items-center gap-1.5 transition">
+            <i data-lucide="eye" class="w-4 h-4 text-emerald-400"></i>
+            <span>Đối chiếu đáp án chuẩn</span>
+          </button>
+        </div>
+
+        <div id="essay-hint-box" class="hidden rounded-2xl bg-amber-500/10 border border-amber-400/30 p-4 text-sm text-amber-200 leading-relaxed">
+          <div class="font-bold text-amber-300 mb-1 flex items-center gap-1.5">
+            <i data-lucide="compass" class="w-4 h-4"></i>
+            <span>Định hướng tư duy:</span>
+          </div>
+          <p id="essay-hint-text"></p>
+        </div>
+
+        <div>
+          <label for="essay-draft" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Bài làm nháp của bạn (tự lưu trên máy)</label>
+          <textarea id="essay-draft" rows="5" placeholder="Viết các ý chính trả lời câu hỏi này trước khi mở đáp án chuẩn..."
+            class="w-full p-3.5 rounded-2xl bg-slate-900/90 border border-slate-700 text-slate-100 placeholder-slate-500 text-sm leading-relaxed focus:outline-none focus:border-emerald-400 focus:ring-2 focus:ring-emerald-500/25 transition"></textarea>
+        </div>
+
+        <div id="essay-rubric-box" class="hidden rounded-2xl bg-emerald-500/10 border border-emerald-400/35 p-4 space-y-2.5 anim-pop">
+          <div class="font-extrabold text-emerald-300 text-sm flex items-center gap-1.5">
+            <i data-lucide="check-square" class="w-4 h-4"></i>
+            <span>Đáp án chuẩn theo đề cương:</span>
+          </div>
+          <ul id="essay-rubric-list" class="space-y-2 text-sm text-slate-200 leading-relaxed list-disc pl-5"></ul>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
+          <button id="btn-essay-mark-done" type="button" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-sm flex items-center gap-1.5 shadow transition">
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+            <span id="btn-essay-done-text">Đánh dấu đã nắm vững (+30 XP)</span>
+          </button>
+          <button id="btn-essay-next" type="button" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm flex items-center gap-1.5 transition">
+            <span>Câu tự luận tiếp</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: RESULT / EXAM REPORT -->
+    <section id="view-result" class="hidden max-w-3xl mx-auto space-y-5 anim-pop">
+      <div class="glass-card rounded-3xl p-6 sm:p-8 text-center space-y-4">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300">
+          <i data-lucide="trophy" class="w-9 h-9"></i>
+        </div>
+        <div>
+          <h2 id="res-title" class="text-2xl sm:text-3xl font-black text-white">Hoàn Thành Lượt Chơi!</h2>
+          <p id="res-subtitle" class="text-sm text-slate-300 mt-1"></p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+          <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3">
+            <div id="res-stat1-label" class="text-xs text-slate-400">Chính xác</div>
+            <div id="res-stat1-val" class="text-xl sm:text-2xl font-black text-emerald-400 mt-0.5">0%</div>
+          </div>
+          <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3">
+            <div class="text-xs text-slate-400">Đúng / Tổng</div>
+            <div id="res-stat2-val" class="text-xl sm:text-2xl font-black text-white mt-0.5">0/0</div>
+          </div>
+          <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3">
+            <div class="text-xs text-slate-400">Combo cao nhất</div>
+            <div id="res-stat3-val" class="text-xl sm:text-2xl font-black text-amber-400 mt-0.5">0</div>
+          </div>
+          <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-3">
+            <div class="text-xs text-slate-400">Tiến độ toàn đề</div>
+            <div id="res-stat4-val" class="text-xl sm:text-2xl font-black text-cyan-300 mt-0.5">0%</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-3">
+          <button id="btn-res-retry-wrong" type="button" class="hidden px-5 py-3 rounded-xl bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-400 hover:to-orange-400 text-white font-bold text-sm flex items-center gap-2 shadow-lg shadow-rose-500/25 transition">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            <span id="btn-res-retry-text">Gỡ Điểm Câu Sai Ngay</span>
+          </button>
+          <button id="btn-res-rematch-boss" type="button" class="hidden px-5 py-3 rounded-xl bg-gradient-to-r from-rose-600 to-purple-600 hover:from-rose-500 hover:to-purple-500 text-white font-bold text-sm flex items-center gap-2 shadow-lg shadow-rose-500/25 transition">
+            <i data-lucide="swords" class="w-4 h-4"></i>
+            <span>Tái Đấu Boss Ngay</span>
+          </button>
+          <button id="btn-res-continue" type="button" class="px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-black text-sm flex items-center gap-2 shadow-lg shadow-emerald-500/25 transition">
+            <i data-lucide="play" class="w-4 h-4"></i>
+            <span>Luyện Tiếp Câu Còn Lại</span>
+          </button>
+          <button id="btn-res-hub" type="button" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm flex items-center gap-2 transition">
+            <i data-lucide="home" class="w-4 h-4"></i>
+            <span>Về Bảng Điều Khiển</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Exam Essay Bonus Box -->
+      <div id="res-exam-essays" class="hidden glass-card rounded-3xl p-5 space-y-3 border-indigo-500/35">
+        <h3 class="font-extrabold text-indigo-300 text-base flex items-center gap-2">
+          <i data-lucide="pen-tool" class="w-4 h-4"></i>
+          Phần Tự Luận Gợi Ý Trong Đề Thi Thử (1 Sử + 1 Địa — Tự Đối Chiếu)
+        </h3>
+        <div id="res-exam-essays-list" class="space-y-3"></div>
+      </div>
+
+      <!-- Review list -->
+      <div class="glass-card rounded-3xl p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-extrabold text-white text-base">Chi Tiết Lượt Làm Bài</h3>
+          <span id="res-review-count" class="text-xs text-slate-400"></span>
+        </div>
+        <div id="res-review-list" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: BOSS SELECTION -->
+  <div id="modal-boss" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="w-full max-w-4xl max-h-[90vh] glass-card rounded-3xl flex flex-col overflow-hidden anim-pop border-rose-500/35">
+      <div class="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between gap-3 bg-gradient-to-r from-rose-950/50 to-slate-900">
+        <div>
+          <h3 class="font-black text-white text-lg sm:text-xl flex items-center gap-2">
+            <i data-lucide="swords" class="w-5 h-5 text-rose-400"></i>
+            Đấu Trường Boss Sử - Địa (7 Trùm)
+          </h3>
+          <p class="text-xs text-slate-300 mt-0.5">Chọn Boss để khiêu chiến! Combo cao tung đòn chí mạng rút máu cực mạnh, sai mất 1 tim.</p>
+        </div>
+        <button id="btn-close-boss" type="button" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="boss-list-grid" class="p-4 sm:p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: 65-ITEM MAP -->
+  <div id="modal-matrix" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="w-full max-w-4xl max-h-[88vh] glass-card rounded-3xl flex flex-col overflow-hidden anim-pop">
+      <div class="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="font-extrabold text-white text-lg">Bản Đồ 65 Mục Đề Cương (44 TN + 6 Đ/S + 8 TLN + 7 TL)</h3>
+          <p class="text-xs text-slate-400">Bấm vào bất kỳ ô nào để làm ngay câu đó!</p>
+        </div>
+        <button id="btn-close-matrix" type="button" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="px-4 sm:px-5 py-2.5 bg-slate-900/70 border-b border-slate-800 flex flex-wrap items-center gap-3 text-xs">
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500"></span> Đã hoàn thành</span>
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-500"></span> Cần đúng thêm 1 lần</span>
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-500"></span> Vừa sai (cần diệt)</span>
+        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-700"></span> Chưa làm</span>
+      </div>
+      <div id="matrix-body" class="p-4 sm:p-5 overflow-y-auto space-y-5"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: CERTIFICATE -->
+  <div id="modal-cert" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="w-full max-w-2xl glass-card rounded-3xl overflow-hidden anim-pop">
+      <div id="cert-printable" class="p-6 sm:p-8 bg-gradient-to-br from-slate-900 via-emerald-950/40 to-slate-900 border-2 border-amber-400/50 rounded-3xl text-center space-y-4 relative">
+        <div class="flex justify-center">
+          <div class="w-16 h-16 rounded-full bg-gradient-to-br from-emerald-300 to-amber-500 flex items-center justify-center shadow-xl shadow-emerald-500/30">
+            <i data-lucide="award" class="w-9 h-9 text-slate-950"></i>
+          </div>
+        </div>
+        <div class="text-xs font-extrabold uppercase tracking-[0.22em] text-amber-300">Chứng Nhận Ôn Tập Lịch Sử &amp; Địa Lí 8 • Cuối HK1</div>
+        <h3 id="cert-status-title" class="text-2xl sm:text-3xl font-black text-white">BẢNG THÀNH TÍCH HỌC TẬP</h3>
+        <p class="text-sm text-slate-300">Chứng nhận học sinh</p>
+        <div id="cert-student-name" class="text-2xl sm:text-3xl font-black bg-gradient-to-r from-emerald-300 via-white to-amber-300 bg-clip-text text-transparent">Học sinh</div>
+        <div id="cert-student-class" class="text-sm font-bold text-emerald-300">Lớp 8A1</div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-w-lg mx-auto pt-2">
+          <div class="rounded-xl bg-slate-900/80 border border-slate-700 p-2.5">
+            <div class="text-[11px] text-slate-400">Hoàn thành</div>
+            <div id="cert-mastery" class="text-base font-black text-emerald-400">0%</div>
+          </div>
+          <div class="rounded-xl bg-slate-900/80 border border-slate-700 p-2.5">
+            <div class="text-[11px] text-slate-400">Boss đã hạ</div>
+            <div id="cert-bosses" class="text-base font-black text-rose-300">0/7</div>
+          </div>
+          <div class="rounded-xl bg-slate-900/80 border border-slate-700 p-2.5">
+            <div class="text-[11px] text-slate-400">Tổng XP</div>
+            <div id="cert-xp" class="text-base font-black text-amber-300">0</div>
+          </div>
+          <div class="rounded-xl bg-slate-900/80 border border-slate-700 p-2.5">
+            <div class="text-[11px] text-slate-400">Danh hiệu</div>
+            <div id="cert-rank" class="text-xs font-extrabold text-cyan-300 mt-1">Nhà Thám Hiểm</div>
+          </div>
+        </div>
+
+        <p id="cert-note" class="text-xs text-slate-400 pt-1"></p>
+        <div id="cert-date" class="text-[11px] text-slate-500"></div>
+      </div>
+
+      <div class="p-4 bg-slate-950/90 flex flex-wrap items-center justify-end gap-2">
+        <button id="btn-print-cert" type="button" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm flex items-center gap-1.5 transition">
+          <i data-lucide="printer" class="w-4 h-4"></i>
+          <span>In / Lưu PDF</span>
+        </button>
+        <button id="btn-close-cert" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRM -->
+  <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm glass-card rounded-2xl p-5 space-y-4 anim-pop">
+      <h4 id="confirm-title" class="text-lg font-extrabold text-white">Xác nhận</h4>
+      <p id="confirm-msg" class="text-sm text-slate-300"></p>
+      <div class="flex items-center justify-end gap-2">
+        <button id="btn-confirm-cancel" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold">Hủy</button>
+        <button id="btn-confirm-ok" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-bold">Đồng ý</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast-box" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 border border-emerald-400/50 text-emerald-200 text-sm font-semibold shadow-xl"></div>
+
+  <script>
+    // =========================================================================
+    // EMBEDDED DATA (44 MCQs + 6 TFs + 8 Short + 7 Essays = 65 Items)
+    // =========================================================================
+    const GAME_DATA = {"mcqs": [{"uid": "su_mcq_1", "subject": "su", "num": 1, "type": "mcq", "stage": 1, "question": "Cách mạng công nghiệp Anh bắt đầu từ khi nào?", "options": [{"key": "A", "text": "Năm 1830."}, {"key": "B", "text": "Những năm 60 của thế kỉ XVIII."}, {"key": "C", "text": "Những năm 40 của thế kỉ XIX."}, {"key": "D", "text": "Những năm 1850-1860."}], "ans": "B", "hint": "Nhớ lại bài Cách mạng công nghiệp (nửa sau thế kỉ XVIII – giữa thế kỉ XIX) ở Anh và hệ quả xã hội."}, {"uid": "su_mcq_2", "subject": "su", "num": 2, "type": "mcq", "stage": 1, "question": "Yếu tố nào thúc đẩy nước Anh đi đầu trong cuộc cách mạng công nghiệp?", "options": [{"key": "A", "text": "Do yêu cầu phải cải tiến kỹ thuật, đặc biệt là trong ngành dệt, đòi hỏi phải tiến hành cuộc cách mạng kỹ thuật sản xuất."}, {"key": "B", "text": "Máy móc tuy đã được sử dụng trong sản xuất thời trung đại nhưng còn thô sơ, chưa đáp ứng được yêu cầu trong sản xuất."}, {"key": "C", "text": "Cải tiến và phát minh nhiều máy móc để đẩy mạnh sản xuất."}, {"key": "D", "text": "Nước Anh từ một nước nông nghiệp muốn trở thành một nước công nghiệp phát triển."}], "ans": "A", "hint": "Nhớ lại bài Cách mạng công nghiệp (nửa sau thế kỉ XVIII – giữa thế kỉ XIX) ở Anh và hệ quả xã hội."}, {"uid": "su_mcq_3", "subject": "su", "num": 3, "type": "mcq", "stage": 1, "question": "“ Công xưởng của thế giới” là tên gọi chỉ nước nào sau khi hoàn thành cuộc cách mạng công nghiệp?", "options": [{"key": "A", "text": "Pháp"}, {"key": "B", "text": "Anh"}, {"key": "C", "text": "Đức"}, {"key": "D", "text": "I-ta-li-a"}], "ans": "B", "hint": "Nhớ lại bài Cách mạng công nghiệp (nửa sau thế kỉ XVIII – giữa thế kỉ XIX) ở Anh và hệ quả xã hội."}, {"uid": "su_mcq_4", "subject": "su", "num": 4, "type": "mcq", "stage": 1, "question": "Đến giữa thế kỉ XIX, nước Mĩ đứng thứ mấy trên thế giới về giá trị sản xuất công nghiệp?", "options": [{"key": "A", "text": "Dẫn đầu thế giới."}, {"key": "B", "text": "Thứ hai thế giới."}, {"key": "C", "text": "Thứ ba thế giới."}, {"key": "D", "text": "Thứ tư thế giới."}], "ans": "D", "hint": "Nhớ lại bài Cách mạng công nghiệp (nửa sau thế kỉ XVIII – giữa thế kỉ XIX) ở Anh và hệ quả xã hội."}, {"uid": "su_mcq_5", "subject": "su", "num": 5, "type": "mcq", "stage": 1, "question": "Nội dung nào sau đây không phản ánh đúng tác động tiêu cực của cách mạng công nghiệp?", "options": [{"key": "A", "text": "Tình trạng ô nhiễm môi trường."}, {"key": "B", "text": "Phụ nữ, trẻ em bị bóc lột sức lao động."}, {"key": "C", "text": "Giải quyết triệt để mọi mâu thuẫn xã hội."}, {"key": "D", "text": "Sự xâm chiếm và tranh giành thuộc địa."}], "ans": "C", "hint": "Nhớ lại bài Cách mạng công nghiệp (nửa sau thế kỉ XVIII – giữa thế kỉ XIX) ở Anh và hệ quả xã hội."}, {"uid": "su_mcq_6", "subject": "su", "num": 6, "type": "mcq", "stage": 1, "question": "Đến đầu thế kỉ XVI, nhiều quốc gia phong kiến ở khu vực Đông Nam Á bước vào giai đoạn", "options": [{"key": "A", "text": "hình thành."}, {"key": "B", "text": "phát triển."}, {"key": "C", "text": "phát triển đến đỉnh cao."}, {"key": "D", "text": "khủng hoảng, suy thoái."}], "ans": "D", "hint": "Liên hệ quá trình xâm lược của thực dân phương Tây ở Đông Nam Á và chính sách canh tân của Xiêm."}, {"uid": "su_mcq_7", "subject": "su", "num": 7, "type": "mcq", "stage": 1, "question": "Đến cuối thế kỉ XIX - đầu thế kỉ XX, thực dân Anh đã cơ bản hoàn thành quá trình xâm lược các quốc gia nào ở Đông Nam Á?", "options": [{"key": "A", "text": "Việt Nam và Cam-pu-chia."}, {"key": "B", "text": "Mi-an-ma và Ma-lai-xi-a."}, {"key": "C", "text": "Phi-líp-pin và Mi-an-ma."}, {"key": "D", "text": "In-đô-nê-xi-a và Lào."}], "ans": "B", "hint": "Liên hệ quá trình xâm lược của thực dân phương Tây ở Đông Nam Á và chính sách canh tân của Xiêm."}, {"uid": "su_mcq_8", "subject": "su", "num": 8, "type": "mcq", "stage": 1, "question": "Đến cuối thế kỉ XIX - đầu thế kỉ XX, Xiêm vẫn giữ được độc lập dân tộc vì", "options": [{"key": "A", "text": "tiến hành canh tân đất nước và chính sách ngoại giao mềm dẻo."}, {"key": "B", "text": "kiên quyết huy động toàn dân đứng lên đấu tranh chống xâm lược."}, {"key": "C", "text": "nước Xiêm nghèo tài nguyên, lại thường xuyên hứng chịu thiên tai."}, {"key": "D", "text": "dựa vào sự viện trợ của Nhật Bản để đấu tranh chống xâm lược."}], "ans": "A", "hint": "Liên hệ quá trình xâm lược của thực dân phương Tây ở Đông Nam Á và chính sách canh tân của Xiêm."}, {"uid": "su_mcq_9", "subject": "su", "num": 9, "type": "mcq", "stage": 1, "question": "Đến cuối thế kỉ XIX, những nước nào ở Đông Nam Á đã trở thành thuộc địa của thực dân Pháp?", "options": [{"key": "A", "text": "Việt Nam, Lào, Cam-pu-chia."}, {"key": "B", "text": "Xiêm, Mi-an-ma, In-đô-nê-xi-a."}, {"key": "C", "text": "Phi-líp-pin, Mi-an-ma, Lào."}, {"key": "D", "text": "Cam-pu-chia, Ma-lai-xi-a, Lào."}], "ans": "A", "hint": "Liên hệ quá trình xâm lược của thực dân phương Tây ở Đông Nam Á và chính sách canh tân của Xiêm."}, {"uid": "su_mcq_10", "subject": "su", "num": 10, "type": "mcq", "stage": 1, "question": "Trong quá trình cai trị Đông Nam Á, thực dân phương Tây đã thi hành chính sách nào trên lĩnh vực nông nghiệp?", "options": [{"key": "A", "text": "Phát triển hệ thống giao thông vận tải."}, {"key": "B", "text": "Chú trọng hoạt động khai thác khoáng sản."}, {"key": "C", "text": "Cướp đoạt ruộng đất, “cưỡng bức trồng trọt”."}, {"key": "D", "text": "Chia ruộng đất cho nông dân nghèo cày cấy."}], "ans": "C", "hint": "Liên hệ quá trình xâm lược của thực dân phương Tây ở Đông Nam Á và chính sách canh tân của Xiêm."}, {"uid": "su_mcq_11", "subject": "su", "num": 11, "type": "mcq", "stage": 1, "question": "Nội dung nào dưới đây phản ánh đúng tình hình xã hội của các nước Đông Nam Á dưới tác động từ chính sách cai trị của thực dân phương Tây?", "options": [{"key": "A", "text": "Trật tự xã hội truyền thống ở Đông Nam Á vẫn được duy trì."}, {"key": "B", "text": "Các giai cấp cũ bị phân hóa, xuất hiện những lực lượng xã hội mới."}, {"key": "C", "text": "Các giai cấp cũ bị xóa bỏ, trong xã hội xuất hiện nhiều lực lượng mới."}, {"key": "D", "text": "Xã hội văn minh, bắt kịp với trình độ phát triển của phương Tây."}], "ans": "B", "hint": "Liên hệ quá trình xâm lược của thực dân phương Tây ở Đông Nam Á và chính sách canh tân của Xiêm."}, {"uid": "su_mcq_12", "subject": "su", "num": 12, "type": "mcq", "stage": 2, "question": "Nội dung nào dưới đây không phản ánh đúng tình hình nhà Lê đầu thế kỉ XVI?", "options": [{"key": "A", "text": "Mạc Đăng Dung tiến hành khởi nghĩa lật đổ nhà Lê."}, {"key": "B", "text": "Ở nhiều nơi, dân chúng nổi dậy chống lại triều đình."}, {"key": "C", "text": "Sản xuất trì trệ, hạn hán, mất mùa thường xuyên xảy ra."}, {"key": "D", "text": "Đất nước bất ổn, Mạc Đăng Dung thâu tóm quyền hành."}], "ans": "A", "hint": "Phân biệt nhà Mạc (Bắc triều) – nhà Lê (Nam triều) và ranh giới Sông Gianh thời Trịnh – Nguyễn."}, {"uid": "su_mcq_13", "subject": "su", "num": 13, "type": "mcq", "stage": 2, "question": "Năm 1527, nhà Mạc", "options": [{"key": "A", "text": "được thành lập."}, {"key": "B", "text": "phát triển đến đỉnh cao."}, {"key": "C", "text": "bộc lộ dấu hiệu suy thoái."}, {"key": "D", "text": "sụp đổ."}], "ans": "A", "hint": "Phân biệt nhà Mạc (Bắc triều) – nhà Lê (Nam triều) và ranh giới Sông Gianh thời Trịnh – Nguyễn."}, {"uid": "su_mcq_14", "subject": "su", "num": 14, "type": "mcq", "stage": 2, "question": "Nhà Mạc đóng đô ở đâu?", "options": [{"key": "A", "text": "Thăng Long."}, {"key": "B", "text": "Thanh Hóa."}, {"key": "C", "text": "Phú Xuân."}, {"key": "D", "text": "Thuận Hóa."}], "ans": "A", "hint": "Phân biệt nhà Mạc (Bắc triều) – nhà Lê (Nam triều) và ranh giới Sông Gianh thời Trịnh – Nguyễn."}, {"uid": "su_mcq_15", "subject": "su", "num": 15, "type": "mcq", "stage": 2, "question": "Cuộc xung đột Nam - Bắc triều ở Đại Việt (thế kỉ XVI) diễn ra giữa các thế lực phong kiến nào?", "options": [{"key": "A", "text": "Họ Trịnh - họ Nguyễn."}, {"key": "B", "text": "Họ Mạc - họ Nguyễn."}, {"key": "C", "text": "Nhà Mạc - nhà Lê."}, {"key": "D", "text": "Họ Lê - họ Trịnh."}], "ans": "C", "hint": "Phân biệt nhà Mạc (Bắc triều) – nhà Lê (Nam triều) và ranh giới Sông Gianh thời Trịnh – Nguyễn."}, {"uid": "su_mcq_16", "subject": "su", "num": 16, "type": "mcq", "stage": 2, "question": "Năm 1533, ở vùng Thanh Hóa, nhiều cựu thần của nhà Lê (đứng đầu là Nguyễn Kim) lấy danh nghĩa “phù Lê diệt Mạc\", thiết lập lại vương triều, sử cũ gọi là", "options": [{"key": "A", "text": "Đàng Ngoài."}, {"key": "B", "text": "Đàng Trong."}, {"key": "C", "text": "Bắc triều."}, {"key": "D", "text": "Nam triều."}], "ans": "D", "hint": "Phân biệt nhà Mạc (Bắc triều) – nhà Lê (Nam triều) và ranh giới Sông Gianh thời Trịnh – Nguyễn."}, {"uid": "su_mcq_17", "subject": "su", "num": 17, "type": "mcq", "stage": 2, "question": "Ranh giới chia cắt đất nước thành Đàng Trong và Đàng Ngoài khi hai thế lực Trịnh – Nguyễn xung đột ?", "options": [{"key": "A", "text": "Luỹ Thầy."}, {"key": "B", "text": "Sông Gianh"}, {"key": "C", "text": "Thành Đông Quan"}, {"key": "D", "text": "Đèo Hải Vân"}], "ans": "B", "hint": "Phân biệt nhà Mạc (Bắc triều) – nhà Lê (Nam triều) và ranh giới Sông Gianh thời Trịnh – Nguyễn."}, {"uid": "su_mcq_18", "subject": "su", "num": 18, "type": "mcq", "stage": 2, "question": "Đâu không phải là hệ quả của xung đột Trịnh – Nguyễn?", "options": [{"key": "A", "text": "Làm suy kiệt sức người, sức của; tàn phá đồng ruộng, xóm làng;"}, {"key": "B", "text": "Giết hại nhiều người dân vô tội; chia cắt đất nước"}, {"key": "C", "text": "Làm ảnh hưởng đến sự phát triển chung của quốc gia – dân tộc."}, {"key": "D", "text": "Tạo điều kiện thuận lợi cho đất nước thống nhất."}], "ans": "D", "hint": "Phân biệt nhà Mạc (Bắc triều) – nhà Lê (Nam triều) và ranh giới Sông Gianh thời Trịnh – Nguyễn."}, {"uid": "su_mcq_19", "subject": "su", "num": 19, "type": "mcq", "stage": 2, "question": "Năm 1558, Nguyễn Hoàng được cử vào trấn thủ vùng đất nào?", "options": [{"key": "A", "text": "Phú Yên."}, {"key": "B", "text": "Nghệ An."}, {"key": "C", "text": "Thuận Hóa."}, {"key": "D", "text": "Quảng Nam."}], "ans": "C", "hint": "Nhớ các mốc khai phá phía Nam (1558, 1611, 1698) và hải đội Hoàng Sa – Bắc Hải."}, {"uid": "su_mcq_20", "subject": "su", "num": 20, "type": "mcq", "stage": 2, "question": "Năm 1611, Nguyễn Hoàng lập ra phủ nào sau đây?", "options": [{"key": "A", "text": "Phú Yên."}, {"key": "B", "text": "Gia Định."}, {"key": "C", "text": "Thái Khang."}, {"key": "D", "text": "Quảng Nam."}], "ans": "A", "hint": "Nhớ các mốc khai phá phía Nam (1558, 1611, 1698) và hải đội Hoàng Sa – Bắc Hải."}, {"uid": "su_mcq_21", "subject": "su", "num": 21, "type": "mcq", "stage": 2, "question": "Phủ Gia Định được thành lập vào thời gian nào?", "options": [{"key": "A", "text": "1611."}, {"key": "B", "text": "1653."}, {"key": "C", "text": "1698."}, {"key": "D", "text": "1757."}], "ans": "C", "hint": "Nhớ các mốc khai phá phía Nam (1558, 1611, 1698) và hải đội Hoàng Sa – Bắc Hải."}, {"uid": "su_mcq_22", "subject": "su", "num": 22, "type": "mcq", "stage": 2, "question": "Năm 1698, chúa Nguyễn Phúc Chu đã cử ai vào kinh lí vùng đất phía Nam?", "options": [{"key": "A", "text": "Lương Văn Chánh."}, {"key": "B", "text": "Đào Duy Từ."}, {"key": "C", "text": "Nguyễn Hữu Cảnh."}, {"key": "D", "text": "Mạc Cửu."}], "ans": "C", "hint": "Nhớ các mốc khai phá phía Nam (1558, 1611, 1698) và hải đội Hoàng Sa – Bắc Hải."}, {"uid": "su_mcq_23", "subject": "su", "num": 23, "type": "mcq", "stage": 2, "question": "Trong các bộ chính sử của các triều đại phong kiến Việt Nam, tên gọi nào dưới đây không được dùng để chỉ quần đảo Hoàng Sa và quần đảo Trường Sa?", "options": [{"key": "A", "text": "Bãi Cát Vàng."}, {"key": "B", "text": "Bạch Long Vĩ."}, {"key": "C", "text": "Vạn Lý Hoàng Sa."}, {"key": "D", "text": "Vạn Lý Trường Sa."}], "ans": "B", "hint": "Nhớ các mốc khai phá phía Nam (1558, 1611, 1698) và hải đội Hoàng Sa – Bắc Hải."}, {"uid": "su_mcq_24", "subject": "su", "num": 24, "type": "mcq", "stage": 2, "question": "Để thực thi chủ quyền của nhà nước Đại Việt đối với Hoàng Sa - Trường Sa, chúa Nguyễn Phúc Nguyên đã cho thành lập những hải đội nào?", "options": [{"key": "A", "text": "Hải đội Hoàng Sa và Trường Sa."}, {"key": "B", "text": "Hải đội Hoàng Sa và Bắc Hải."}, {"key": "C", "text": "Hải đội Tư Nghĩa và Bắc Hải."}, {"key": "D", "text": "Hải đội Trường Sa và Côn Lôn."}], "ans": "B", "hint": "Nhớ các mốc khai phá phía Nam (1558, 1611, 1698) và hải đội Hoàng Sa – Bắc Hải."}, {"uid": "su_mcq_25", "subject": "su", "num": 25, "type": "mcq", "stage": 2, "question": "Nội dung nào dưới đây không phản ánh đúng nhiệm vụ của hải đội Hoàng Sa dưới thời các chúa Nguyễn?", "options": [{"key": "A", "text": "Khai thác các sản vật quý ở Biển Đông."}, {"key": "B", "text": "Canh giữ, bảo vệ các đảo ở Biển Đông."}, {"key": "C", "text": "Cắm mốc chủ quyền tại quần đảo Hoàng Sa."}, {"key": "D", "text": "Thu gom hàng hóa của tàu nước ngoài bị đắm."}], "ans": "C", "hint": "Nhớ các mốc khai phá phía Nam (1558, 1611, 1698) và hải đội Hoàng Sa – Bắc Hải."}, {"uid": "su_mcq_26", "subject": "su", "num": 26, "type": "mcq", "stage": 2, "question": "Bãi Cát Vàng là chỉ:", "options": [{"key": "A", "text": "Quần đảo Hoàng Sa"}, {"key": "B", "text": "Quần đảo Trường Sa"}, {"key": "C", "text": "Quần đảo Tây Sa"}, {"key": "D", "text": "Quần đảo Phú Quốc"}], "ans": "A", "hint": "Nhớ các mốc khai phá phía Nam (1558, 1611, 1698) và hải đội Hoàng Sa – Bắc Hải."}, {"uid": "su_mcq_27", "subject": "su", "num": 27, "type": "mcq", "stage": 2, "question": "Cuộc khởi nghĩa của Hoàng Công Chất (1739 - 1769) diễn ra chủ yếu tại khu vực nào của Đàng Ngoài?", "options": [{"key": "A", "text": "Đông Bắc."}, {"key": "B", "text": "Bắc Trung Bộ."}, {"key": "C", "text": "Đồng bằng Bắc Bộ."}, {"key": "D", "text": "Tây Bắc."}], "ans": "D", "hint": "Liên hệ các cuộc khởi nghĩa nông dân Đàng Ngoài thế kỉ XVIII (Hoàng Công Chất, Nguyễn Danh Phương, Nguyễn Hữu Cầu)."}, {"uid": "su_mcq_28", "subject": "su", "num": 28, "type": "mcq", "stage": 2, "question": "Cuộc khởi nghĩa của Nguyễn Danh Phương (1740 - 1751) diễn ra chủ yếu tại địa phương nào của Đàng Ngoài?", "options": [{"key": "A", "text": "Ninh Bình, Nam Định."}, {"key": "B", "text": "Thanh Hóa, Nghệ An."}, {"key": "C", "text": "Thăng Long, Kinh Bắc."}, {"key": "D", "text": "Sơn Tây, Tuyên Quang."}], "ans": "D", "hint": "Liên hệ các cuộc khởi nghĩa nông dân Đàng Ngoài thế kỉ XVIII (Hoàng Công Chất, Nguyễn Danh Phương, Nguyễn Hữu Cầu)."}, {"uid": "su_mcq_29", "subject": "su", "num": 29, "type": "mcq", "stage": 2, "question": "Trong quá trình hoạt động, nghĩa quân do Nguyễn Hữu Cầu lãnh đạo đã nêu cao khẩu hiệu nào dưới đây?", "options": [{"key": "A", "text": "“Phù Lê - diệt Trịnh”."}, {"key": "B", "text": "“Phù Trịnh - diệt Nguyễn”."}, {"key": "C", "text": "“Phá cường địch, báo hoàng ân”."}, {"key": "D", "text": "“Cướp của nhà giàu, chia cho dân nghèo”."}], "ans": "D", "hint": "Liên hệ các cuộc khởi nghĩa nông dân Đàng Ngoài thế kỉ XVIII (Hoàng Công Chất, Nguyễn Danh Phương, Nguyễn Hữu Cầu)."}, {"uid": "su_mcq_30", "subject": "su", "num": 30, "type": "mcq", "stage": 2, "question": "Vào giữa thế kỉ XVIII, phong trào nông dân Đàng Ngoài phát triển rộng khắp, kéo dài hàng chục năm đã", "options": [{"key": "A", "text": "lật đổ sự tồn tại của chính quyền phong kiến Lê - Trịnh."}, {"key": "B", "text": "buộc chính quyền phải thực hiện một số chính sách nhượng bộ."}, {"key": "C", "text": "lật đổ chính quyền chúa Nguyễn, hoàn thành thống nhất đất nước."}, {"key": "D", "text": "buộc chính quyền chúa Nguyễn phái thực hiện chính sách nhượng bộ."}], "ans": "B", "hint": "Liên hệ các cuộc khởi nghĩa nông dân Đàng Ngoài thế kỉ XVIII (Hoàng Công Chất, Nguyễn Danh Phương, Nguyễn Hữu Cầu)."}, {"uid": "dia_mcq_1", "subject": "dia", "num": 1, "type": "mcq", "stage": 3, "question": "Khí hậu Việt Nam mang tính chất đặc trưng nào sau đây?", "options": [{"key": "A", "text": "Ôn đới gió mùa"}, {"key": "B", "text": "Nhiệt đới ẩm gió mùa"}, {"key": "C", "text": "Cận nhiệt đới khô hạn"}, {"key": "D", "text": "Hoang mạc và bán hoang mạc"}], "ans": "B", "hint": "Nhớ 3 đặc trưng khí hậu Việt Nam: nhiệt đới – ẩm – gió mùa và vai trò dãy Bạch Mã, Biển Đông."}, {"uid": "dia_mcq_2", "subject": "dia", "num": 2, "type": "mcq", "stage": 3, "question": "Dãy núi nào sau đây tạo thành ranh giới phân chia khí hậu theo chiều Bắc – Nam ở nước ta?", "options": [{"key": "A", "text": "Dãy Hoàng Liên Sơn"}, {"key": "B", "text": "Dãy Tam Điệp"}, {"key": "C", "text": "Dãy Bạch Mã"}, {"key": "D", "text": "Dãy Trường Sơn Nam"}], "ans": "C", "hint": "Nhớ 3 đặc trưng khí hậu Việt Nam: nhiệt đới – ẩm – gió mùa và vai trò dãy Bạch Mã, Biển Đông."}, {"uid": "dia_mcq_3", "subject": "dia", "num": 3, "type": "mcq", "stage": 3, "question": "Tính chất ẩm của khí hậu nước ta thể hiện rõ nhất qua yếu tố nào?", "options": [{"key": "A", "text": "Nhiệt độ trung bình năm cao"}, {"key": "B", "text": "Lượng mưa lớn và độ ẩm không khí cao"}, {"key": "C", "text": "Số giờ nắng nhiều trong năm"}, {"key": "D", "text": "Biên độ nhiệt năm lớn"}], "ans": "B", "hint": "Nhớ 3 đặc trưng khí hậu Việt Nam: nhiệt đới – ẩm – gió mùa và vai trò dãy Bạch Mã, Biển Đông."}, {"uid": "dia_mcq_4", "subject": "dia", "num": 4, "type": "mcq", "stage": 3, "question": "Sự phân hóa khí hậu theo chiều Đông – Tây ở nước ta chịu tác động mạnh mẽ của các nhân tố nào?", "options": [{"key": "A", "text": "Vĩ độ địa lí và dòng biển lạnh"}, {"key": "B", "text": "Tín phong bán cầu Bắc và áp cao cận chí tuyến"}, {"key": "C", "text": "Biển Đông và địa hình (các dãy núi, vùng núi)"}, {"key": "D", "text": "Độ cao địa hình và góc nhập xạ."}], "ans": "C", "hint": "Nhớ 3 đặc trưng khí hậu Việt Nam: nhiệt đới – ẩm – gió mùa và vai trò dãy Bạch Mã, Biển Đông."}, {"uid": "dia_mcq_5", "subject": "dia", "num": 5, "type": "mcq", "stage": 3, "question": "Khí hậu ở vùng ven biển thường ôn hòa và dễ chịu hơn so với khu vực sâu trong đất liền chủ yếu do nguyên nhân nào?", "options": [{"key": "A", "text": "Địa hình bằng phẳng hơn"}, {"key": "B", "text": "Ảnh hưởng điều hòa của biển"}, {"key": "C", "text": "Ít chịu tác động của gió mùa"}, {"key": "D", "text": "Mưa ít hơn nội địa"}], "ans": "B", "hint": "Nhớ 3 đặc trưng khí hậu Việt Nam: nhiệt đới – ẩm – gió mùa và vai trò dãy Bạch Mã, Biển Đông."}, {"uid": "dia_mcq_6", "subject": "dia", "num": 6, "type": "mcq", "stage": 3, "question": "Tại TP. Hồ Chí Minh và các tỉnh phía Nam, nhiệt độ duy trì ở mức cao quanh năm, ít có sự chênh lệch lớn giữa mùa đông và mùa hạ như miền Bắc chủ yếu vì lý do nào?", "options": [{"key": "A", "text": "Gần xích đạo và ít chịu ảnh hưởng của gió mùa Đông Bắc"}, {"key": "B", "text": "Có nhiều dãy núi cao chắn gió"}, {"key": "C", "text": "Lượng mưa năm thấp hơn miền Bắc"}, {"key": "D", "text": "Nằm ở vùng ôn đới gió mùa"}], "ans": "A", "hint": "Nhớ 3 đặc trưng khí hậu Việt Nam: nhiệt đới – ẩm – gió mùa và vai trò dãy Bạch Mã, Biển Đông."}, {"uid": "dia_mcq_7", "subject": "dia", "num": 7, "type": "mcq", "stage": 3, "question": "Đặc điểm nào sau đây thể hiện rõ nét mạng lưới sông ngòi nước ta?", "options": [{"key": "A", "text": "Mạng lưới thưa thớt, phân bố không đều giữa các miền."}, {"key": "B", "text": "Hầu hết là các con sông rất dài, vượt qua biên giới nhiều quốc gia."}, {"key": "C", "text": "Mạng lưới sông ngòi dày đặc, phân bố rộng khắp trên cả nước."}, {"key": "D", "text": "Chỉ tập trung phát triển ở khu vực đồng bằng Nam Bộ."}], "ans": "C", "hint": "Liên hệ mạng lưới sông ngòi dày đặc, hướng Tây Bắc – Đông Nam / vòng cung và chế độ mưa theo mùa."}, {"uid": "dia_mcq_8", "subject": "dia", "num": 8, "type": "mcq", "stage": 3, "question": "Phần lớn các con sông ở nước ta chảy theo hai hướng chính nào?", "options": [{"key": "A", "text": "Đông - Tây và Bắc - Nam."}, {"key": "B", "text": "Tây Bắc - Đông Nam và vòng cung."}, {"key": "C", "text": "Nam - Bắc và Đông Bắc - Tây Nam."}, {"key": "D", "text": "Vòng tròn khép kín và Nam - Bắc."}], "ans": "B", "hint": "Liên hệ mạng lưới sông ngòi dày đặc, hướng Tây Bắc – Đông Nam / vòng cung và chế độ mưa theo mùa."}, {"uid": "dia_mcq_9", "subject": "dia", "num": 9, "type": "mcq", "stage": 3, "question": "Khi chảy vào phần lãnh thổ Việt Nam, hệ thống sông Mê Kông chia thành hai nhánh chính là:", "options": [{"key": "A", "text": "Sông Hồng và sông Thái Bình."}, {"key": "B", "text": "Sông Mã và sông Cả."}, {"key": "C", "text": "Sông Tiền và sông Hậu."}, {"key": "D", "text": "Sông Đà và sông Lô."}], "ans": "C", "hint": "Liên hệ mạng lưới sông ngòi dày đặc, hướng Tây Bắc – Đông Nam / vòng cung và chế độ mưa theo mùa."}, {"uid": "dia_mcq_10", "subject": "dia", "num": 10, "type": "mcq", "stage": 3, "question": "Chế độ nước sông của nước ta thay đổi theo mùa là do tác động chủ yếu của nhân tố nào?", "options": [{"key": "A", "text": "Địa hình đồi núi chiếm phần lớn diện tích lãnh thổ."}, {"key": "B", "text": "Lớp phủ thực vật rừng bị tàn phá nặng nề."}, {"key": "C", "text": "Sự thay đổi về thủy triều và dòng hải lưu ven biển."}, {"key": "D", "text": "Chế độ mưa của khí hậu nhiệt đới ẩm gió mùa."}], "ans": "D", "hint": "Liên hệ mạng lưới sông ngòi dày đặc, hướng Tây Bắc – Đông Nam / vòng cung và chế độ mưa theo mùa."}, {"uid": "dia_mcq_11", "subject": "dia", "num": 11, "type": "mcq", "stage": 3, "question": "Nước ngầm ở nước ta có đặc điểm phân bố như thế nào?", "options": [{"key": "A", "text": "Chỉ có duy nhất ở các hải đảo xa bờ."}, {"key": "B", "text": "Rất khan hiếm và chỉ xuất hiện vào mùa mưa."}, {"key": "C", "text": "Khá phong phú và phân bố rộng khắp trên cả nước."}, {"key": "D", "text": "Chỉ tập trung ở các đỉnh núi cao trên 2000m."}], "ans": "C", "hint": "Liên hệ mạng lưới sông ngòi dày đặc, hướng Tây Bắc – Đông Nam / vòng cung và chế độ mưa theo mùa."}, {"uid": "dia_mcq_12", "subject": "dia", "num": 12, "type": "mcq", "stage": 3, "question": "Sự phân hóa khí hậu theo đai cao ở các khu vực núi cao (như Sa Pa, Đà Lạt, Tam Đảo) đã tạo điều kiện thuận lợi để phát triển loại hình du lịch nào?", "options": [{"key": "A", "text": "Du lịch tham quan sa mạc."}, {"key": "B", "text": "Du lịch lặn biển ngắm san hô."}, {"key": "C", "text": "Du lịch cát trắng và thể thao mạo hiểm dưới nước."}, {"key": "D", "text": "Du lịch nghỉ dưỡng, tránh nóng và sinh thái ôn đới."}], "ans": "D", "hint": "Nghĩ đến tác động của đai cao (Sa Pa, Đà Lạt), hồ chứa sông Hồng và xu hướng biến đổi khí hậu."}, {"uid": "dia_mcq_13", "subject": "dia", "num": 13, "type": "mcq", "stage": 3, "question": "Một ví dụ điển hình về việc khai thác và sử dụng tổng hợp tài nguyên nước của hệ thống sông Hồng là:", "options": [{"key": "A", "text": "Chỉ xây dựng các đập ngăn mặn mà không làm thủy điện."}, {"key": "B", "text": "Bơm toàn bộ nước sông Hồng dẫn sang lưu vực khác."}, {"key": "C", "text": "Xây dựng các hồ chứa làm thủy điện, vừa cắt lũ, vừa cung cấp nước tưới và giao thông thủy."}, {"key": "D", "text": "Bỏ mặc lòng sông cho khai thác cát không cần quy hoạch."}], "ans": "C", "hint": "Nghĩ đến tác động của đai cao (Sa Pa, Đà Lạt), hồ chứa sông Hồng và xu hướng biến đổi khí hậu."}, {"uid": "dia_mcq_14", "subject": "dia", "num": 14, "type": "mcq", "stage": 3, "question": "Nhận định nào sau đây là đúng về xu thế của các hiện tượng thời tiết nắng nóng ở Việt Nam trong những năm gần đây?", "options": [{"key": "A", "text": "Số ngày nắng nóng giảm đi và nhiệt độ mùa hè mát mẻ hơn trước."}, {"key": "B", "text": "Số ngày nắng nóng có xu hướng gia tăng, các đợt nắng nóng gay gắt kéo dài hơn."}, {"key": "C", "text": "Nắng nóng chỉ xảy ra ở miền núi phía Bắc và không xuất hiện ở miền Trung."}, {"key": "D", "text": "Nhiệt độ tối cao hằng năm liên tục hạ thấp qua các năm."}], "ans": "B", "hint": "Nghĩ đến tác động của đai cao (Sa Pa, Đà Lạt), hồ chứa sông Hồng và xu hướng biến đổi khí hậu."}], "tfs": [{"uid": "su_tf_1", "subject": "su", "num": 1, "type": "tf", "stage": 4, "title": "Đọc đoạn tư liệu nói về hệ quả văn hóa - xã hội từ sự thâm nhập của phương Tây:", "passage": ["“Hơn ba thế kỷ thâm nhập và thống trị của chủ nghĩa thực dân đã tạo nên những vết rạn và sự đứt gãy sâu sắc trong cấu trúc xã hội Đông Nam Á, nhưng đồng thời cũng vô tình tạo ra sự giao thoa văn hóa cưỡng bức. Sự xuất hiện của các đô thị kiểu Tây (Batavia, Manila, Singapore) bên cạnh các làng xã truyền thống đã làm nảy sinh các tầng lớp xã hội mới như tư sản dân tộc, trí thức Tây học và công nhân mỏ, đồn điền. Nền giáo dục thuộc địa dù hạn chế nhưng đã vô tình truyền bá những tư tưởng tiến bộ của phương Tây (tự do, bình đẳng, bác ái), trở thành vũ khí tư tưởng chống lại chính ách cai trị của thực dân.”", "(Nguồn: Cao Xuân Phổ, Văn hóa Đông Nam Á: Sức sống và sự chuyển biến, NXB Khoa học xã hội, Hà Nội, 1993, tr. 210)"], "items": [{"key": "a", "text": "Quá trình thống trị của thực dân phương Tây hoàn toàn không mang lại bất kỳ sự thay đổi nào đối với cơ cấu giai cấp trong xã hội Đông Nam Á truyền thống.", "ans": false}, {"key": "b", "text": "Các tầng lớp xã hội mới như trí thức Tây học và công nhân được hình thành gắn liền với quá trình đô thị hóa và khai thác kinh tế của thực dân.", "ans": true}, {"key": "c", "text": "Giáo dục thuộc địa tuy mang tính thực dân phục vụ cai trị nhưng đã vô tình làm cầu nối đưa các trào lưu tư tưởng tiến bộ thế giới vào khu vực.", "ans": true}, {"key": "d", "text": "Đoạn tư liệu khẳng định sự giao thoa văn hóa thời kỳ này diễn ra hoàn toàn trên tinh thần tự nguyện, bình đẳng và hòa bình giữa hai bên.", "ans": false}], "hint": "Đọc kỹ từng câu trong đoạn tư liệu/thông tin ở trên và đối chiếu với kiến thức lịch sử/địa lí đã học."}, {"uid": "su_tf_2", "subject": "su", "num": 2, "type": "tf", "stage": 4, "title": "Đọc đoạn tư liệu sau đây về hệ quả toàn cục của thời kỳ phân liệt đối với quốc gia dân tộc:", "passage": ["“Thời kỳ xung đột kéo dài từ Nam - Bắc triều đến Trịnh - Nguyễn đã để lại những vết thương sâu sắc trên cơ thể dân tộc: đất nước bị chia cắt, làng xã bị tàn phá, xương máu nhân dân đổ xuống cho tham vọng của các dòng họ phong kiến. Tuy nhiên, nhìn từ góc độ tiến trình lịch sử, sự phân liệt này lại vô tình kích hoạt những năng lực tiềm ẩn của xã hội Việt Nam. Nó thúc đẩy sự phát triển kinh tế hàng hóa, sự ra đời của văn hóa đô thị, mở đường cho sự giao thoa văn hóa Đông - Tây với sự xuất hiện của chữ Quốc ngữ và đặt nền móng cho hình thể lãnh thổ Việt Nam hiện đại kéo dài từ Lạng Sơn đến Cà Mau.”", "(Nguồn: Viện Sử học, Lịch sử Việt Nam, Tập IV (Từ thế kỉ XVI đến thế kỉ XVIII), NXB Khoa học xã hội, Hà Nội, 2017, tr. 456)"], "items": [{"key": "a", "text": "Bản chất của các cuộc xung đột Nam - Bắc triều và Trịnh - Nguyễn là các cuộc chiến tranh phi nghĩa, tranh giành quyền lực giữa các tập đoàn phong kiến lỗi thời.", "ans": true}, {"key": "b", "text": "Tác giả sử dụng quan điểm biện chứng lịch sử để nhìn nhận thời kỳ phân liệt: vừa đánh giá tính chất tàn khốc, vừa nhìn thấy những hệ quả khách quan có tính tiến bộ đối với dân tộc.", "ans": true}, {"key": "c", "text": "Sự xuất hiện của chữ Quốc ngữ và sự phát triển của kinh tế hàng hóa ở thế kỷ XVII - XVIII hoàn toàn độc lập, không có mối liên hệ nào với bối cảnh thời kỳ phân liệt.", "ans": false}, {"key": "d", "text": "Hệ quả lớn nhất và có ý nghĩa lâu dài nhất của cục diện phân rã quyền lực này là đã định hình nên diện mạo lãnh thổ hoàn chỉnh mang tính chiến lược của Việt Nam ngày nay.", "ans": true}], "hint": "Đọc kỹ từng câu trong đoạn tư liệu/thông tin ở trên và đối chiếu với kiến thức lịch sử/địa lí đã học."}, {"uid": "su_tf_3", "subject": "su", "num": 3, "type": "tf", "stage": 4, "title": "Đọc đoạn tư liệu sau đây của nhà sử học Phan Huy Lê:", "passage": ["“Công cuộc khai phá vùng đất Nam Bộ từ thế kỷ XVII không phải là một hành động quân sự cưỡng chiếm, mà trước hết là một tiến trình kinh tế - xã hội tự nhiên do lưu dân nghèo từ Thuận - Quảng tiến vào. Đối mặt với vùng đất hoang vu, đầm lầy, họ đã bền bỉ khai khẩn để sinh tồn. Nhận thức được xu thế đó, các chúa Nguyễn đã nhanh chóng thiết lập quyền quản lý hành chính bằng cách cử quan lại vào đo đạc ruộng đất, lập sổ hộ, định ngôi thứ làng xã (như sự kiện Nguyễn Hữu Cảnh vào kinh lý năm 1698). Sự kết hợp giữa sức mạnh tự phát của nhân dân và vai trò tổ chức, quản lý mang tính nhà nước đã biến vùng đất hoang dã thành vựa lúa lớn nhất bấy giờ.”", "(Nguồn: Phan Huy Lê, Lịch sử và Văn hóa Việt Nam - Tiếp cận toàn diện, NXB Giáo dục, Hà Nội, 2007, tr. 421)"], "items": [{"key": "a", "text": "Tiến trình khai phá vùng đất Nam Bộ diễn ra một cách hiệu quả nhờ sự kết hợp giữa lực lượng mở đường tiên phong (lưu dân) và vai trò quản lý, tổ chức mang tính nhà nước (các chúa Nguyễn).", "ans": true}, {"key": "b", "text": "Việc Nguyễn Hữu Cảnh vào kinh lý năm 1698 là mốc thời gian đánh dấu vùng đất Nam Bộ bắt đầu được người Việt khai hoang những thửa ruộng đầu tiên.", "ans": false}, {"key": "c", "text": "Bản chất công cuộc mở cõi phương Nam của người Việt trong giai đoạn này là một cuộc viễn chinh quân sự nhằm đồng hóa các cư dân bản địa.", "ans": false}, {"key": "d", "text": "Sự hiện diện hành chính mang tính pháp lý của chúa Nguyễn (đo đạc đất đai, lập sổ hộ) là bước đi quyết định để khẳng định chủ quyền quản lý tối cao của nhà nước đối với vùng đất mới.", "ans": true}], "hint": "Đọc kỹ từng câu trong đoạn tư liệu/thông tin ở trên và đối chiếu với kiến thức lịch sử/địa lí đã học."}, {"uid": "su_tf_4", "subject": "su", "num": 4, "type": "tf", "stage": 4, "title": "Đọc đoạn tư liệu sau đây về nguyên nhân bùng nổ phong trào nông dân Đàng Ngoài:", "passage": ["“Bước sang thế kỷ XVIII, chế độ vương quyền Lê - Trịnh ở Đàng Ngoài rơi vào trạng thái thoái hóa và khủng hoảng trầm trọng. Chính quyền trung ương dường như bất lực trong việc quản lý bộ máy quan liêu cấp cơ sở, tạo điều kiện cho nạn tham nhũng, đục khoét của cường hào địa phương hoành hành. Thêm vào đó, chính sách bao chiếm ruộng đất của giai cấp địa chủ và thiên tai, mất mùa liên tiếp diễn ra (đặc biệt là nạn đói khủng khiếp những năm 1740 - 1741) đã đẩy người nông dân vào con đường cùng. Khi sinh kế bị tước đoạt và làng xã truyền thống không còn là tấm lá chắn bảo hộ, bạo lực khởi nghĩa trở thành sinh lộ duy nhất của họ.”", "(Nguồn: Viện Sử học, Lịch sử Việt Nam, Tập IV (Từ thế kỉ XVI đến thế kỉ XVIII), NXB Khoa học xã hội, Hà Nội, 2017, tr. 289)"], "items": [{"key": "a", "text": "Nguyên nhân trực tiếp và duy nhất dẫn đến sự bùng nổ của phong trào khởi nghĩa nông dân Đàng Ngoài thế kỷ XVIII hoàn toàn là do yếu tố tự nhiên (thiên tai, mất mùa kéo dài).", "ans": false}, {"key": "b", "text": "Sự bất lực của phủ Chúa trong việc kiềm chế tầng lớp cường hào địa phương và sự phá sản của nền kinh tế nông nghiệp (nông dân mất ruộng) là những nguyên nhân cấu trúc làm bùng nổ phong trào.", "ans": true}, {"key": "c", "text": "Đối với người nông dân Đàng Ngoài bấy giờ, việc cầm vũ khí đứng lên khởi nghĩa là hành động tự vệ mang tính sinh tồn trước sự đổ vỡ của các điều kiện sống tối thiểu.", "ans": true}, {"key": "d", "text": "Đoạn tư liệu chứng minh rằng cuộc khủng hoảng ở Đàng Ngoài thế kỷ XVIII chỉ diễn ra ở cấp kinh đô (phủ Chúa, triều đình), còn bộ máy cai trị ở làng xã vẫn vận hành ổn định.", "ans": false}], "hint": "Đọc kỹ từng câu trong đoạn tư liệu/thông tin ở trên và đối chiếu với kiến thức lịch sử/địa lí đã học."}, {"uid": "dia_tf_1", "subject": "dia", "num": 1, "type": "tf", "stage": 4, "title": "Cho đoạn thông tin sau:", "passage": ["Trong điều kiện khí hậu nhiệt đới ẩm, đá bị phong hóa mạnh mẽ nên bề mặt địa hình được che phủ bởi một lớp vỏ phong hóa dày. Khí hậu nhiệt đới gió mùa với lượng mưa lớn và tập trung theo mùa làm cho địa hình bị xâm thực, xói mòn mạnh, càn khiến địa hình bị chia cắt. Bề mặt địa hình dễ bị biến đổi do hiện tượng trượt lở đất đá khi mưa lớn theo mùa. Lượng mưa lớn làm quá trình hòa tan đá vôi mạnh mẽ, tạo nên các dạng địa hình các-xtơ độc đáo, nước ngầm xâm thực sâu vào lòng núi đá hình thành các hang động lớn như động Phong Nha nằm trong Vườn quốc gia Phong Nha – Kẻ Bàng thuôc tỉnh Quảng Trị là một trong những hang động đẹp nhất thế giới … Quá trình con người khai thác tài nguyên thiên nhiên, phát triển kinh tế,…làm biến đổi các dạng địa hình tự nhiên, đồng thời tao ra ngày càng nhiều các dạng địa hình nhân tạo như: đê, đập, hầm mỏ,…", "(Nguồn: Biên soạn dựa trên SGK Lịch sử và Địa lí 8 – bộ Kết nối tri thức với cuộc sống)", "Dựa vào kiến thức đã học, hãy nhận định các nội dung dưới đây đúng hay sai khi nói về Tác động của vị trí địa lí và phạm vi lãnh thổ đối với tự nhiên Việt Nam:"], "items": [{"key": "a", "text": "Khí hậu nước ta mang tính chất nhiệt đới ẩm gió mùa, lượng mưa lớn làm cho địa hình bị xâm thực, xói mòn mạnh.", "ans": true}, {"key": "b", "text": "Bề mặt địa hình nước ta được che phủ bởi một lớp vỏ phong hóa dày là do nước lũ tạo thành.", "ans": false}, {"key": "c", "text": "Động Phong Nha nằm trong Vườn quốc gia Phong Nha – Kẻ Bàng thuôc tỉnh Quảng Trị là một trong những hang động đẹp nhất thế giới do nước ngầm xâm thực sâu vào lòng núi đá hình thành.", "ans": true}, {"key": "d", "text": "Quá trình con người khai thác tài nguyên thiên nhiên, phát triển kinh tế,… không làm biến đổi các dạng địa hình tự nhiên.", "ans": false}], "hint": "Đọc kỹ từng câu trong đoạn tư liệu/thông tin ở trên và đối chiếu với kiến thức lịch sử/địa lí đã học."}, {"uid": "dia_tf_2", "subject": "dia", "num": 2, "type": "tf", "stage": 4, "title": "Cho đoạn thông tin sau:", "passage": ["Ở lưu vực sông Hồng có các hồ chứa nước được xây dựng với nhiều mục đích: thủy điện, giao thông đường thủy, du lịch, cung cấp nước cho sản xuất (trồng trọt, khai thác và nuôi trồng thủy sản,…) và sinh hoạt,…Các hồ chứa nước này góp phần quan trọng vào việc sử dụng tổng hợp tài nguyên nước ở lưu vực sông Hồng, đồng thời bảo vệ tài nguyên nước trước nguy cơ giảm về chất lượng và số lượngg", "Ở lưu vực sông Cửu Long ( sông Mê Công) có tình trạng thiếu nước ngọt cho sản xuất và sinh hoạt vào mùa khô; cùng với tác động của biến đổi khí hậu, mực nước biển dâng càng khiến xâm nhập mặn, hạn hán diễn ra trầm trọng hơn. Để khắc phục tình trạng đó, cần đẩy manh việc sử dụng tổng hợp tài nguyên nước ở lưu vực sông Cửu Long thông qua biện pháp cải tạo, mở rộng hệ thống kênh rạch vừa đảm bảo nước cho sinh hoạt và sản xuất (trồng trọt, nuôi trồng thủy sản,…) vừa phòng chống thiên tai (lũ lụt, hạn hán, xâm nhập mặn. Trong quá trình sử dụng tổng hợp tài nguyên nước ở lưu vực sông Cửu Long cần chú ý đến vấn đề bảo vệ chất lượng nguồn nước.", "(Nguồn: Biên soạn dựa trên SGK Lịch sử và Địa lí 8 – bộ Kết nối tri thức với cuộc sống)", "Dựa vào kiến thức đã học, hãy nhận định các nội dung dưới đây đúng hay sai khi nói về khu vực địa hình đồng bằng và bờ biển nước ta:"], "items": [{"key": "a", "text": "Trong quá trình sử dụng tổng hợp tài nguyên nước ở lưu vực sông Hồng và lưu vực sông Cửu Long ( sông Mê Công) không cần chú ý đến vấn đề bảo vệ chất lượng nguồn nước.", "ans": false}, {"key": "b", "text": "Các hồ chứa nước góp phần quan trọng vào việc sử dụng tổng hợp tài nguyên nước ở lưu vực sông Hồng.", "ans": true}, {"key": "c", "text": "Ở lưu vực sông Cửu Long ( sông Mê Công) không có tình trạng thiếu nước ngọt cho sản xuất và sinh hoạt vào mùa khô .", "ans": false}, {"key": "d", "text": "Để đảm bảo nước cho sinh hoạt và sản xuất (trồng trọt, nuôi trồng thủy sản,…) vừa phòng chống thiên tai (lũ lụt, hạn hán, xâm nhập mặn) cần thực hiện biện pháp cải tạo, mở rộng hệ thống kênh rạch ở lưu vực sông Cửu Long ( sông Mê Công).", "ans": true}], "hint": "Đọc kỹ từng câu trong đoạn tư liệu/thông tin ở trên và đối chiếu với kiến thức lịch sử/địa lí đã học."}], "shorts": [{"uid": "dia_short_1", "subject": "dia", "num": 1, "type": "short", "stage": 5, "question": "Đường biên giới trên đất liền của nước ta dài hơn bao nhiêu ki-lô-mét? ?", "accept": ["4600", "4 600", "4.600"], "ansDisplay": "4 600 km", "hint": "Nhớ lại các số liệu địa lí chuẩn trong SGK Địa lí 8 (độ dài biên giới, nhiệt độ, lượng mưa, sông ngòi)."}, {"uid": "dia_short_2", "subject": "dia", "num": 2, "type": "short", "stage": 5, "question": "Dãy Bạch Mã là một nhánh núi thuộc dãy Trường Sơn Nam, có độ cao trung bình khoảng từ 1200 m đến khoảng bao nhiêu mét ??", "accept": ["1300", "1 300", "1.300"], "ansDisplay": "1 300 m", "hint": "Nhớ lại các số liệu địa lí chuẩn trong SGK Địa lí 8 (độ dài biên giới, nhiệt độ, lượng mưa, sông ngòi)."}, {"uid": "dia_short_3", "subject": "dia", "num": 3, "type": "short", "stage": 5, "question": "Nhiệt độ không khí trung bình năm trên cả nước ( trừ vùng núi cao) đều lớn hơn bao nhiêu độ C ??", "accept": ["20", "20°c", "20 độ c", "20c"], "ansDisplay": "20°C", "hint": "Nhớ lại các số liệu địa lí chuẩn trong SGK Địa lí 8 (độ dài biên giới, nhiệt độ, lượng mưa, sông ngòi)."}, {"uid": "dia_short_4", "subject": "dia", "num": 4, "type": "short", "stage": 5, "question": "Nước ta có lượng mưa lớn, trung bình dao động từ 1500mm đến bao nhiêu mm? ?", "accept": ["2000", "2 000", "2.000"], "ansDisplay": "2 000 mm", "hint": "Nhớ lại các số liệu địa lí chuẩn trong SGK Địa lí 8 (độ dài biên giới, nhiệt độ, lượng mưa, sông ngòi)."}, {"uid": "dia_short_5", "subject": "dia", "num": 5, "type": "short", "stage": 5, "question": "Nước ta có mạng lưới sông ngòi dày đặc, phân bố rộng khắp cả nước. Cả nước có khoảng bao nhiêu sông có chiều dài trên 10km??", "accept": ["2360", "2 360", "2.360"], "ansDisplay": "2 360 sông", "hint": "Nhớ lại các số liệu địa lí chuẩn trong SGK Địa lí 8 (độ dài biên giới, nhiệt độ, lượng mưa, sông ngòi)."}, {"uid": "dia_short_6", "subject": "dia", "num": 6, "type": "short", "stage": 5, "question": "Sông ngòi nước ta có nhiều nước, lượng phù sa khá lớn, tổng lượng phù sa khoảng bao nhiêu triệu tấn / năm ??", "accept": ["200"], "ansDisplay": "200 triệu tấn/năm", "hint": "Nhớ lại các số liệu địa lí chuẩn trong SGK Địa lí 8 (độ dài biên giới, nhiệt độ, lượng mưa, sông ngòi)."}, {"uid": "dia_short_7", "subject": "dia", "num": 7, "type": "short", "stage": 5, "question": "Ở nước ta hiện nay, biểu hiện của biến đổi khí hậu qua yếu tố nhiệt độ không khí là tăng khoảng bao nhiêu độ C ( từ năm 1858 đến năm 2018)??", "accept": ["0,89", "0.89"], "ansDisplay": "0,89°C", "hint": "Nhớ lại các số liệu địa lí chuẩn trong SGK Địa lí 8 (độ dài biên giới, nhiệt độ, lượng mưa, sông ngòi)."}, {"uid": "dia_short_8", "subject": "dia", "num": 8, "type": "short", "stage": 5, "question": "Chế độ nước của các hệ thống sông ở Việt Nam có hai mùa (lũ và cạn). Hệ thống sông Hồng có mùa lũ kéo dài từ tháng 6 -10. Hệ thống sông Mê Công có mùa lũ kéo dài từ tháng nào đến tháng nào??", "accept": ["7-11", "7 - 11", "7 đến 11", "từ tháng 7 đến tháng 11", "7–11"], "ansDisplay": "Từ tháng 7 đến tháng 11 (7 - 11)", "hint": "Nhớ lại các số liệu địa lí chuẩn trong SGK Địa lí 8 (độ dài biên giới, nhiệt độ, lượng mưa, sông ngòi)."}], "essays": [{"uid": "su_essay_1", "subject": "su", "num": 1, "type": "essay", "stage": 6, "topic": "Lịch sử • Xung đột Nam – Bắc triều & Trịnh – Nguyễn", "question": "Có ý kiến cho rằng: “Các cuộc xung đột Nam – Bắc triều và Trịnh – Nguyễn không chỉ gây tổn thất về người và của mà còn cản trở sự phát triển của đất nước.” Em có đồng ý với ý kiến trên không? Hãy giải thích và rút ra bài học lịch sử từ những cuộc xung đột này.", "thinkingPrompt": "Hãy chia câu trả lời làm 2 ý rõ ràng: (1) Bày tỏ quan điểm (đồng ý/không) rồi phân tích 4 tác động tiêu cực: sức người sức của, kinh tế (nông - công - thương), đời sống nhân dân và sự chia cắt đất nước; (2) Rút ra bài học về tinh thần đoàn kết dân tộc và giải quyết mâu thuẫn bằng hòa bình.", "rubric": ["Đồng ý với ý kiến trên vì: Các cuộc chiến tranh phong kiến làm suy kiệt sức người, sức của, gây tổn thất lớn cho đất nước; Sản xuất nông nghiệp, thủ công nghiệp và hoạt động buôn bán bị ảnh hưởng; Nhân dân phải chịu nhiều đau thương, mất mát, đời sống khó khăn; Đất nước bị chia cắt, gây trở ngại cho quá trình xây dựng và phát triển quốc gia thống nhất.", "Bài học lịch sử: Cần đề cao tinh thần đoàn kết dân tộc, đặt lợi ích quốc gia lên trên lợi ích của các phe phái, cá nhân; Giải quyết mâu thuẫn bằng biện pháp hòa bình, tránh chiến tranh và chia rẽ đất nước."]}, {"uid": "su_essay_2", "subject": "su", "num": 2, "type": "essay", "stage": 6, "topic": "Lịch sử • Khởi nghĩa nông dân Đàng Ngoài thế kỉ XVIII", "question": "Có ý kiến cho rằng: “Sự suy yếu của chính quyền Lê – Trịnh và đời sống cực khổ của nhân dân là hai yếu tố dẫn đến sự bùng nổ của phong trào khởi nghĩa nông dân ở Đàng Ngoài thế kỉ XVIII.” Em hãy phân tích để làm sáng tỏ ý kiến trên.", "thinkingPrompt": "Hãy làm rõ 3 mắt xích nhân quả: (1) Bộ máy chính quyền Lê – Trịnh thối nát thế nào (vua quan ăn chơi, tham nhũng)? (2) Nông dân mất ruộng, sưu thuế, thiên tai mất mùa ra sao? (3) Kết quả tất yếu của mâu thuẫn xã hội gay gắt là gì?", "rubric": ["Chính quyền Lê – Trịnh khủng hoảng, vua quan ăn chơi xa xỉ, quan lại tham nhũng, bóc lột nhân dân.", "Ruộng đất tập trung trong tay địa chủ, cường hào; nông dân mất ruộng, chịu nhiều loại thuế và lao dịch.", "Thiên tai, mất mùa, đói kém khiến đời sống nhân dân ngày càng khó khăn.", "Những mâu thuẫn xã hội ngày càng gay gắt, thúc đẩy nông dân vùng lên đấu tranh chống chính quyền phong kiến."]}, {"uid": "su_essay_3", "subject": "su", "num": 3, "type": "essay", "stage": 6, "topic": "Lịch sử • Chủ quyền Hoàng Sa & Trường Sa", "question": "Các châu bản triều Nguyễn, bản đồ cổ và những ghi chép trong sử sách có ý nghĩa như thế nào trong việc tìm hiểu và khẳng định chủ quyền của Việt Nam đối với hai quần đảo Hoàng Sa và Trường Sa?", "thinkingPrompt": "Nghĩ đến 4 giá trị của nguồn sử liệu gốc: (1) Chứng minh hoạt động thực thi chủ quyền của Nhà nước Việt Nam; (2) Ghi nhận tổ chức đội Hoàng Sa, Bắc Hải; (3) Làm rõ quá trình lịch sử liên tục; (4) Giá trị pháp lý phục vụ nghiên cứu và giáo dục thế hệ trẻ.", "rubric": ["Là những nguồn tư liệu lịch sử có giá trị, phản ánh hoạt động quản lí và thực thi chủ quyền của Nhà nước Việt Nam.", "Cung cấp thông tin về hoạt động tổ chức các đội Hoàng Sa, Bắc Hải và những hoạt động của triều đình đối với vùng biển, đảo.", "Góp phần làm rõ quá trình thực thi chủ quyền của Việt Nam trong lịch sử.", "Là cơ sở tư liệu quan trọng phục vụ việc nghiên cứu, tuyên truyền và giáo dục ý thức bảo vệ chủ quyền biển đảo."]}, {"uid": "su_essay_4", "subject": "su", "num": 4, "type": "essay", "stage": 6, "topic": "Lịch sử • Công cuộc khai phá vùng đất phía Nam", "question": "Có ý kiến cho rằng: “Công cuộc khai phá vùng đất phía Nam không chỉ làm mở rộng lãnh thổ mà còn tạo ra những chuyển biến quan trọng về kinh tế, xã hội và văn hóa.” a) Em có đồng tình với ý kiến trên không? Hãy giải thích. b) Là học sinh, em cần làm gì để góp phần giữ gìn, bảo vệ chủ quyền lãnh thổ và phát huy những thành quả mà các thế hệ cha ông đã xây dựng?", "thinkingPrompt": "Phần (a) tách rõ 4 khía cạnh: Lãnh thổ, Kinh tế, Xã hội (làng xóm mới), Văn hóa (giao lưu Việt – Chăm – Khmer). Phần (b) liên hệ trách nhiệm cụ thể của học sinh lớp 8 trong học tập, ý thức chủ quyền, đoàn kết và bảo vệ môi trường.", "rubric": ["a) Đồng tình vì: Về lãnh thổ: Mở rộng đáng kể phạm vi lãnh thổ quốc gia về phía Nam; Về kinh tế: Nhiều vùng đất được khai hoang, sản xuất nông nghiệp phát triển, thủ công nghiệp và buôn bán mở rộng; Về xã hội: Dân cư ngày càng đông đúc, nhiều làng và khu dân cư mới được hình thành; Về văn hóa: Diễn ra quá trình giao lưu, tiếp biến văn hóa giữa người Việt với người Chăm, Khmer và các cộng đồng khác.", "b) Là học sinh em cần phải: Tích cực học tập, tìm hiểu lịch sử dân tộc, biết trân trọng công lao của cha ông; Có ý thức bảo vệ chủ quyền lãnh thổ, biển đảo thiêng liêng của Tổ quốc; Đoàn kết, tôn trọng sự khác biệt về văn hóa, dân tộc; Chấp hành pháp luật, tích cực tham gia các hoạt động bảo vệ môi trường, xây dựng quê hương, đất nước; Lan tỏa những giá trị lịch sử và văn hóa tốt đẹp của dân tộc."]}, {"uid": "dia_essay_1", "subject": "dia", "num": 5, "type": "essay", "stage": 6, "topic": "Địa lí • Khí hậu nhiệt đới ẩm gió mùa", "question": "Dựa vào kiến thức đã học, em hãy cho biết khí hậu Việt Nam mang tính chất nhiệt đới ẩm gió mùa được biểu hiện như thế nào?", "thinkingPrompt": "Tách thành 3 vế đúng theo tên gọi: (1) Nhiệt đới (nhiệt độ TB năm > 20°C, số giờ nắng), (2) Ẩm (độ ẩm > 80%, lượng mưa TB), (3) Gió mùa (2 mùa rõ rệt: tháng 5–10 và tháng 11–4, lưu ý sự khác biệt phía Bắc).", "rubric": ["a. Tính chất nhiệt đới: Nhiệt độ trung bình năm lớn hơn 20°C, tăng dần từ bắc vào nam. Số giờ nắng từ 1400 – 3000 giờ/năm.", "b. Tính chất ẩm: Độ ẩm không khí trung bình trên 80% (cao), lượng mưa lớn, trung bình khoảng 1500 – 2000 mm/năm.", "c. Tính chất gió mùa: Từ tháng 5 đến tháng 10 thời tiết nóng ẩm, mưa nhiều. Từ tháng 11 đến tháng 4 năm sau chủ yếu có thời tiết nóng, khô, ít mưa, riêng phía Bắc thời tiết có thời kì lạnh và khô, lạnh và ẩm."]}, {"uid": "dia_essay_2", "subject": "dia", "num": 6, "type": "essay", "stage": 6, "topic": "Địa lí • Đặc điểm chung của sông ngòi Việt Nam", "question": "Dựa vào kiến thức đã học, hãy trình bày những đặc điểm chung của sông ngòi Việt Nam.", "thinkingPrompt": "Nhớ 4 từ khóa vàng về sông ngòi Việt Nam: (1) Mạng lưới dày đặc, (2) Hai hướng chảy chính, (3) Hai mùa nước (lũ – cạn), (4) Lượng nước và lượng phù sa.", "rubric": ["Nước ta có mạng lưới sông ngòi dày đặc, phân bố rộng khắp cả nước, chủ yếu là sông nhỏ.", "Sông phần lớn chảy theo hai hướng chính là tây bắc – đông nam và hướng vòng cung.", "Chế độ dòng chảy phân hai mùa rõ rệt: mùa lũ và mùa cạn. Mùa lũ chiếm khoảng 70 – 80% tổng lượng nước cả năm.", "Sông ngòi có nhiều nước (hơn 800 tỉ m³/năm), lượng phù sa khá lớn (tổng lượng phù sa khoảng 200 triệu tấn/năm)."]}, {"uid": "dia_essay_3", "subject": "dia", "num": 7, "type": "essay", "stage": 6, "topic": "Địa lí • Giải pháp giảm nhẹ biến đổi khí hậu", "question": "Dựa vào kiến thức đã học, và thực tế trong cuộc sống. Em hãy trình bày một số giải pháp để góp phần giảm nhẹ biến đổi khí hậu.", "thinkingPrompt": "Liên hệ hành động thiết thực ở gia đình, trường học và cộng đồng: tiết kiệm năng lượng (điện, đi xe buýt), năng lượng tái tạo, tiết kiệm nước, trồng rừng/cây xanh và xử lí rác thải.", "rubric": ["Sử dụng tiết kiệm năng lượng (tiết kiệm điện, sử dụng phương tiện giao thông công cộng,...).", "Sử dụng nguồn năng lượng tái tạo như năng lượng mặt trời, gió, sức nước...", "Sử dụng tiết kiệm và bảo vệ tài nguyên nước.", "Bảo vệ rừng và trồng cây xanh,...", "Giảm thiểu và xử lí chất thải (phân loại rác bỏ rác đúng nơi qui định,...)."]}]};
+    const OBJECTIVE_ITEMS = [...GAME_DATA.mcqs, ...GAME_DATA.tfs, ...GAME_DATA.shorts];
+    const ALL_ITEMS = [...OBJECTIVE_ITEMS, ...GAME_DATA.essays];
+    const ITEM_MAP = {};
+    ALL_ITEMS.forEach(x => { ITEM_MAP[x.uid] = x; });
+
+    const STAGES = [
+      { id: 1, title: "Chặng 1: Sử Thế Giới (11 Câu)", desc: "Cách mạng công nghiệp & Đông Nam Á từ thế kỉ XVI – XIX", icon: "factory", color: "amber" },
+      { id: 2, title: "Chặng 2: Sử Việt Nam (19 Câu)", desc: "Nam–Bắc triều, Trịnh–Nguyễn, Khai phá Nam Bộ & Đàng Ngoài", icon: "landmark", color: "rose" },
+      { id: 3, title: "Chặng 3: Địa Lí Việt Nam (14 Câu)", desc: "Khí hậu nhiệt đới ẩm gió mùa, Sông ngòi & Biến đổi khí hậu", icon: "cloud-rain", color: "cyan" },
+      { id: 4, title: "Chặng 4: Đấu Trường Đúng / Sai (6 Câu)", desc: "4 đoạn tư liệu Lịch sử + 2 đoạn thông tin Địa lí (24 ý)", icon: "check-square", color: "emerald" },
+      { id: 5, title: "Chặng 5: Trả Lời Ngắn Địa Lí (8 Câu)", desc: "Điền nhanh các số liệu chuẩn: biên giới, lượng mưa, phù sa, mùa lũ", icon: "hash", color: "orange" },
+      { id: 6, title: "Chặng 6: Xưởng Tự Luận (7 Câu)", desc: "4 câu Sử + 3 câu Địa kèm gợi ý tư duy mở & đáp án chuẩn", icon: "pen-tool", color: "indigo", isEssay: true }
+    ];
+
+    function makeAtlasBossSvg(primary, secondary, eye) {
+      return `<svg viewBox="0 0 80 80" class="w-14 h-14 sm:w-16 sm:h-16" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="40" cy="40" r="32" fill="${primary}" fill-opacity="0.2" stroke="${primary}" stroke-width="2.5"/>
+        <polygon points="40,12 64,26 64,54 40,68 16,54 16,26" fill="#0f172a" stroke="${secondary}" stroke-width="2.5"/>
+        <polygon points="27,36 36,39 27,42" fill="${eye}"/>
+        <polygon points="53,36 44,39 53,42" fill="${eye}"/>
+        <path d="M29 50 Q40 45 51 50" stroke="${primary}" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="40" cy="12" r="3.5" fill="${eye}"/>
+      </svg>`;
+    }
+
+    const BOSSES = [
+      {
+        id: "ls_boss_1", stage: 1, name: "STEAM COLOSSUS", subtitle: "Boss Chặng 1 • Lịch Sử Thế Giới",
+        hp: 100, qCount: 11, rewardXp: 150,
+        svg: makeAtlasBossSvg("#f59e0b", "#fbbf24", "#ef4444"),
+        intro: "“Cỗ máy hơi nước của ta đang chạy hết công suất! Cản nổi không?”",
+        hitQuotes: ["“Á! Kiến thức Cách mạng công nghiệp quá bén!”", "“Nồi hơi phòng thủ nổ rồi!”", "“Chuẩn sử thế giới!”"],
+        attackQuotes: ["“Nhầm mốc lịch sử rồi! Nhận đòn đi!”", "“Sai chính sách thực dân! Mất 1 tim!”"]
+      },
+      {
+        id: "ls_boss_2", stage: 2, name: "WARLORD SHOGUN", subtitle: "Boss Chặng 2 • Lịch Sử Việt Nam",
+        hp: 130, qCount: 12, rewardXp: 180,
+        svg: makeAtlasBossSvg("#f43f5e", "#fb7185", "#fde047"),
+        intro: "“Từ Sông Gianh tới Gia Định — liệu ngươi có nắm vững sử Việt?”",
+        hitQuotes: ["“Hải đội Hoàng Sa của ngươi mạnh thật!”", "“Á! Nhớ chuẩn cả năm 1527 lẫn 1698!”", "“Đòn đánh chí mạng!”"],
+        attackQuotes: ["“Nhầm triều đại rồi! Mất 1 tim!”", "“Sai địa bàn khởi nghĩa! Nhận phản đòn!”"]
+      },
+      {
+        id: "dl_boss_3", stage: 3, name: "MONSOON TITAN", subtitle: "Boss Chặng 3 • Địa Lí Tự Nhiên",
+        hp: 110, qCount: 12, rewardXp: 170,
+        svg: makeAtlasBossSvg("#06b6d4", "#38bdf8", "#facc15"),
+        intro: "“Gió mùa Đông Bắc và bão lũ sẽ thổi bay ngươi khỏi bản đồ!”",
+        hitQuotes: ["“Dãy Bạch Mã vừa chặn đứng gió lạnh của ta!”", "“Sông Tiền, sông Hậu hợp lực phản công!”", "“Quá chuẩn Địa lí 8!”"],
+        attackQuotes: ["“Lạc hướng chảy sông rồi! Mất 1 tim!”", "“Sai nhân tố khí hậu! Mất 1 tim!”"]
+      },
+      {
+        id: "lsdl_boss_4", stage: 4, name: "ARCHIVE SPHINX", subtitle: "Boss Chặng 4 • Đấu Trường Đúng / Sai",
+        hp: 120, qCount: 6, rewardXp: 200,
+        svg: makeAtlasBossSvg("#10b981", "#34d399", "#fbbf24"),
+        intro: "“Chỉ một ý Đúng/Sai lạc nhịp là ngươi sẽ bị phản đòn ngay!”",
+        hitQuotes: ["“Đọc tư liệu cực kỳ tinh tường!”", "“Chuẩn 4/4 ý! Giáp sử liệu vỡ tan!”", "“Tuyệt đối chính xác!”"],
+        attackQuotes: ["“Bẫy tư liệu đã sập! Mất 1 tim!”", "“Đọc kỹ lại đoạn thông tin đi nào!”"]
+      },
+      {
+        id: "dl_boss_5", stage: 5, name: "NUMBER KEEPER", subtitle: "Boss Chặng 5 • Trả Lời Ngắn Số Liệu",
+        hp: 100, qCount: 8, rewardXp: 180,
+        svg: makeAtlasBossSvg("#f97316", "#fb923c", "#22d3ee"),
+        intro: "“4 600 km hay 2 360 sông? Nhập sai một con số là mất tim!”",
+        hitQuotes: ["“Nhớ số liệu địa lí như máy tính!”", "“Chính xác từng con số!”", "“Á! Bị phá khóa dữ liệu rồi!”"],
+        attackQuotes: ["“Sai số liệu rồi! Nhận đòn đi!”", "“Nhầm mùa lũ hay lượng phù sa rồi nhé!”"]
+      },
+      {
+        id: "lsdl_boss_6", stage: 6, name: "SAGE GUARDIAN", subtitle: "Boss Hỗn Hợp • Sử + Địa Tổng Hợp",
+        hp: 130, qCount: 14, rewardXp: 210,
+        svg: makeAtlasBossSvg("#8b5cf6", "#a78bfa", "#22d3ee"),
+        intro: "“Kết hợp cả Lịch sử lẫn Địa lí để vượt qua thử thách liên môn!”",
+        hitQuotes: ["“Kiến thức liên môn quá đỉnh!”", "“Vừa giỏi Sử vừa rành Địa!”", "“Đòn đánh xuyên thời gian!”"],
+        attackQuotes: ["“Mất tập trung rồi! Mất 1 tim!”", "“Coi chừng nhầm giữa Sử và Địa nhé!”"]
+      },
+      {
+        id: "lsdl_boss_final", stage: 0, name: "CHRONO OVERLORD", subtitle: "SIÊU TRÙM CUỐI • Toàn Đề Cương Sử - Địa 8",
+        hp: 180, qCount: 16, rewardXp: 400, isFinal: true,
+        svg: makeAtlasBossSvg("#f43f5e", "#10b981", "#fde047"),
+        intro: "“Ta là CHRONO OVERLORD! Chỉ bậc thầy Sử - Địa 8 mới hạ nổi ta!”",
+        hitQuotes: ["“Grrr! Trục thời gian của ta đang nứt vỡ!”", "“Đòn chí mạng! Sức mạnh tri thức quá lớn!”", "“Không! Đế chế của ta sắp sụp đổ!”"],
+        attackQuotes: ["“CƠN BÃO THỜI GIAN! Mất 1 tim!”", "“Chưa đủ bản lĩnh hạ Siêu Trùm đâu!”"]
+      }
+    ];
+
+    const RANKS = [
+      { min: 0, title: "Nhà Thám Hiểm Trẻ" },
+      { min: 25, title: "Sử Gia Tập Sự" },
+      { min: 55, title: "Chuyên Gia Bản Đồ" },
+      { min: 80, title: "Học Giả Sử - Địa" },
+      { min: 100, title: "Bậc Thầy Chrono 8" }
+    ];
+
+    // =========================================================================
+    // WEB AUDIO SYNTHESIZER
+    // =========================================================================
+    const SoundFX = {
+      ctx: null,
+      muted: false,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
+      },
+      tone(freq, dur, type = "sine", vol = 0.12, delay = 0) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur);
+      },
+      correct(combo = 1) {
+        const base = 523.25 * Math.pow(1.04, Math.min(combo, 10));
+        this.tone(base, 0.11, "triangle", 0.14, 0);
+        this.tone(base * 1.25, 0.16, "triangle", 0.14, 0.08);
+      },
+      bossHit(isCrit = false) {
+        this.tone(isCrit ? 185 : 140, 0.14, "square", 0.12, 0);
+        this.tone(isCrit ? 760 : 580, 0.16, "triangle", 0.14, 0.07);
+        if (isCrit) this.tone(987, 0.18, "triangle", 0.13, 0.15);
+      },
+      wrong() {
+        this.tone(220, 0.16, "sawtooth", 0.09, 0);
+        this.tone(165, 0.22, "sawtooth", 0.09, 0.12);
+      },
+      powerup() {
+        this.tone(440, 0.08, "sine", 0.12, 0);
+        this.tone(660, 0.12, "sine", 0.12, 0.07);
+      },
+      victory() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => this.tone(n, 0.22, "triangle", 0.14, i * 0.1));
+      }
+    };
+
+    // =========================================================================
+    // STORAGE & PROFILE STATE
+    // =========================================================================
+    const STORAGE_KEY = "chrono_atlas_8_lsdl_profiles_v1";
+    let allProfiles = {};
+    let currentProfileKey = null;
+    let profile = null;
+
+    function loadStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) allProfiles = JSON.parse(raw) || {};
+      } catch (e) { allProfiles = {}; }
+    }
+
+    function saveStorage() {
+      if (!currentProfileKey || !profile) return;
+      allProfiles[currentProfileKey] = profile;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(allProfiles)); } catch (e) {}
+    }
+
+    function makeProfileKey(name, cls) {
+      return (name.trim().toLowerCase() + "__" + cls.trim().toLowerCase()).replace(/\s+/g, "_");
+    }
+
+    function getOrCreateProfile(name, cls) {
+      const key = makeProfileKey(name, cls);
+      if (!allProfiles[key]) {
+        allProfiles[key] = {
+          name: name.trim(),
+          cls: cls.trim().toUpperCase(),
+          xp: 0,
+          bestStreak: 0,
+          roundsPlayed: 0,
+          defeatedBosses: [],
+          essayDrafts: {},
+          progress: {}
+        };
+      } else {
+        allProfiles[key].name = name.trim();
+        allProfiles[key].cls = cls.trim().toUpperCase();
+        if (!Array.isArray(allProfiles[key].defeatedBosses)) allProfiles[key].defeatedBosses = [];
+        if (!allProfiles[key].essayDrafts) allProfiles[key].essayDrafts = {};
+      }
+      currentProfileKey = key;
+      profile = allProfiles[key];
+      saveStorage();
+      return profile;
+    }
+
+    function getQState(uid) {
+      if (!profile.progress[uid]) {
+        profile.progress[uid] = { mastered: false, streak: 0, everWrong: false, wrongActive: false };
+      }
+      return profile.progress[uid];
+    }
+
+    function recordAnswer(uid, isCorrect) {
+      const st = getQState(uid);
+      if (isCorrect) {
+        st.streak = (st.streak || 0) + 1;
+        st.wrongActive = false;
+        const needed = st.everWrong ? 2 : 1;
+        if (st.streak >= needed) st.mastered = true;
+      } else {
+        st.everWrong = true;
+        st.wrongActive = true;
+        st.streak = 0;
+        st.mastered = false;
+      }
+      saveStorage();
+    }
+
+    function getMasteryStats(uids = null) {
+      const list = uids ? uids.map(id => ITEM_MAP[id]) : ALL_ITEMS;
+      let mastered = 0, wrongActive = 0, learning = 0;
+      list.forEach(q => {
+        const st = profile && profile.progress[q.uid];
+        if (st && st.mastered) mastered++;
+        else if (st && st.wrongActive) wrongActive++;
+        else if (st && st.everWrong && st.streak > 0) learning++;
+      });
+      const total = list.length;
+      const pct = total ? Math.round((mastered / total) * 100) : 0;
+      return { mastered, wrongActive, learning, total, pct };
+    }
+
+    function getRank(pct) {
+      let r = RANKS[0].title;
+      for (const item of RANKS) { if (pct >= item.min) r = item.title; }
+      return r;
+    }
+
+    function shuffleArray(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast-box");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add("hidden"), 2600);
+    }
+
+    let confirmCallback = null;
+    function openConfirm(title, msg, onOk) {
+      document.getElementById("confirm-title").textContent = title;
+      document.getElementById("confirm-msg").textContent = msg;
+      confirmCallback = onOk;
+      document.getElementById("modal-confirm").classList.remove("hidden");
+    }
+    function closeConfirm() {
+      document.getElementById("modal-confirm").classList.add("hidden");
+      confirmCallback = null;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // =========================================================================
+    // NAVIGATION & HUB
+    // =========================================================================
+    const VIEWS = ["view-login", "view-hub", "view-game", "view-essay", "view-result"];
+    function showView(id) {
+      VIEWS.forEach(v => document.getElementById(v).classList.toggle("hidden", v !== id));
+      document.getElementById("app-header").classList.toggle("hidden", id === "view-login");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderSavedProfiles() {
+      const keys = Object.keys(allProfiles);
+      const wrap = document.getElementById("saved-profiles-wrap");
+      const list = document.getElementById("saved-profiles-list");
+      if (!keys.length) { wrap.classList.add("hidden"); return; }
+      wrap.classList.remove("hidden");
+      list.innerHTML = "";
+      keys.forEach(k => {
+        const p = allProfiles[k];
+        const mastered = Object.values(p.progress || {}).filter(x => x.mastered).length;
+        const pct = Math.round((mastered / ALL_ITEMS.length) * 100);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-emerald-500/20 border border-slate-700 hover:border-emerald-400/50 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition";
+        btn.innerHTML = `<span>${escapeHtml(p.name)}</span><span class="text-emerald-300">(${escapeHtml(p.cls)})</span><span class="text-amber-300 font-bold">${pct}%</span>`;
+        btn.addEventListener("click", () => {
+          document.getElementById("input-name").value = p.name;
+          document.getElementById("input-class").value = p.cls;
+          getOrCreateProfile(p.name, p.cls);
+          enterHub();
+        });
+        list.appendChild(btn);
+      });
+    }
+
+    function updateHeader() {
+      if (!profile) return;
+      const stats = getMasteryStats();
+      document.getElementById("hdr-name").textContent = profile.name;
+      document.getElementById("hdr-class").textContent = profile.cls;
+      document.getElementById("hdr-xp").textContent = profile.xp;
+      document.getElementById("hdr-mastery").textContent = stats.pct + "%";
+    }
+
+    function enterHub() {
+      stopTimers();
+      updateHeader();
+      const stats = getMasteryStats();
+      const essayStats = getMasteryStats(GAME_DATA.essays.map(e => e.uid));
+      const bossesDown = (profile.defeatedBosses || []).length;
+
+      document.getElementById("hub-student-name").textContent = profile.name + " (" + profile.cls + ")";
+      document.getElementById("hub-mastery-pct").textContent = stats.pct + "%";
+      document.getElementById("hub-mastered-count").textContent = stats.mastered;
+      document.getElementById("hub-boss-count").textContent = bossesDown;
+      document.getElementById("hub-wrong-count").textContent = stats.wrongActive;
+      document.getElementById("hub-best-streak").textContent = profile.bestStreak || 0;
+      document.getElementById("hub-total-xp").textContent = profile.xp || 0;
+      document.getElementById("hub-rank-badge").textContent = getRank(stats.pct);
+      document.getElementById("badge-wrong-mode").textContent = stats.wrongActive + " câu";
+      document.getElementById("badge-boss-mode").textContent = `${bossesDown}/7 Boss`;
+      document.getElementById("badge-essay-mode").textContent = `${essayStats.mastered}/7 câu`;
+
+      const circ = 263.89;
+      document.getElementById("hub-ring-circle").style.strokeDashoffset = circ * (1 - stats.pct / 100);
+
+      const grid = document.getElementById("stages-grid");
+      grid.innerHTML = "";
+      const colorMap = {
+        amber: "from-amber-500/20 to-orange-500/10 border-amber-500/30 text-amber-300",
+        rose: "from-rose-500/20 to-pink-500/10 border-rose-500/30 text-rose-300",
+        cyan: "from-cyan-500/20 to-blue-500/10 border-cyan-500/30 text-cyan-300",
+        emerald: "from-emerald-500/20 to-teal-500/10 border-emerald-500/30 text-emerald-300",
+        orange: "from-orange-500/20 to-amber-500/10 border-orange-500/30 text-orange-300",
+        indigo: "from-indigo-500/20 to-purple-500/10 border-indigo-500/30 text-indigo-300"
+      };
+
+      STAGES.forEach(st => {
+        const qs = ALL_ITEMS.filter(q => q.stage === st.id);
+        const sStats = getMasteryStats(qs.map(q => q.uid));
+        const remCount = sStats.total - sStats.mastered;
+        const stageBoss = BOSSES.find(b => b.stage === st.id);
+        const bossCleared = stageBoss && (profile.defeatedBosses || []).includes(stageBoss.id);
+
+        const card = document.createElement("div");
+        card.className = "glass-card glass-card-hover rounded-2xl p-4 flex flex-col justify-between gap-3.5";
+
+        const actionBtns = st.isEssay
+          ? `<button data-open-essay="0" type="button" class="w-full py-2 px-3 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-indigo-200 text-xs font-bold transition">Mở Xưởng Tự Luận (7 câu)</button>`
+          : `<button data-stage-rem="${st.id}" type="button" class="flex-1 py-2 px-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-bold transition">
+               ${remCount > 0 ? `Luyện tiếp (${remCount})` : 'Ôn lại chặng ✓'}
+             </button>
+             <button data-stage-all="${st.id}" type="button" class="py-2 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition">Cả chặng</button>
+             <button data-stage-boss="${st.id}" type="button" class="py-2 px-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-rose-200 text-xs font-bold flex items-center gap-1 transition">
+               <i data-lucide="swords" class="w-3.5 h-3.5"></i><span>Boss</span>
+             </button>`;
+
+        card.innerHTML = `
+          <div class="space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-br ${colorMap[st.color]} border flex items-center justify-center shrink-0">
+                <i data-lucide="${st.icon}" class="w-5 h-5"></i>
+              </div>
+              <div class="text-right">
+                <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold ${sStats.pct === 100 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-300'}">
+                  ${sStats.mastered}/${sStats.total} xong (${sStats.pct}%)
+                </span>
+                ${bossCleared ? `<div class="text-[11px] text-amber-300 font-bold mt-0.5">👑 Đã hạ Boss</div>` : ''}
+                ${sStats.wrongActive > 0 ? `<div class="text-[11px] text-rose-400 font-semibold mt-0.5">${sStats.wrongActive} câu hay sai</div>` : ''}
+              </div>
+            </div>
+            <div>
+              <h4 class="font-extrabold text-white text-sm sm:text-base">${escapeHtml(st.title)}</h4>
+              <p class="text-xs text-slate-400 mt-0.5">${escapeHtml(st.desc)}</p>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-emerald-400 to-amber-400 transition-all duration-500" style="width:${sStats.pct}%"></div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">${actionBtns}</div>
+        `;
+        grid.appendChild(card);
+      });
+
+      grid.querySelectorAll("[data-open-essay]").forEach(btn => btn.addEventListener("click", () => openEssayLab(0)));
+      grid.querySelectorAll("[data-stage-rem]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const sid = Number(btn.getAttribute("data-stage-rem"));
+          const st = STAGES.find(s => s.id === sid);
+          const allInStage = OBJECTIVE_ITEMS.filter(q => q.stage === sid);
+          const rem = allInStage.filter(q => !getQState(q.uid).mastered);
+          startGame({ mode: "stage", title: st.title, questions: shuffleArray(rem.length ? rem : allInStage), allowRetryLoop: true });
+        });
+      });
+      grid.querySelectorAll("[data-stage-all]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const sid = Number(btn.getAttribute("data-stage-all"));
+          const st = STAGES.find(s => s.id === sid);
+          const allInStage = OBJECTIVE_ITEMS.filter(q => q.stage === sid);
+          startGame({ mode: "stage", title: st.title + " (Toàn bộ)", questions: shuffleArray(allInStage), allowRetryLoop: true });
+        });
+      });
+      grid.querySelectorAll("[data-stage-boss]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const sid = Number(btn.getAttribute("data-stage-boss"));
+          const boss = BOSSES.find(b => b.stage === sid);
+          if (boss) launchBossBattle(boss);
+        });
+      });
+
+      showView("view-hub");
+    }
+
+    // =========================================================================
+    // BOSS SELECTION & LAUNCH
+    // =========================================================================
+    function openBossModal() {
+      const grid = document.getElementById("boss-list-grid");
+      grid.innerHTML = "";
+      const defeated = profile.defeatedBosses || [];
+
+      BOSSES.forEach(b => {
+        const isCleared = defeated.includes(b.id);
+        const card = document.createElement("div");
+        card.className = `rounded-2xl p-4 border flex flex-col justify-between gap-3 transition ${
+          b.isFinal
+            ? "sm:col-span-2 lg:col-span-3 bg-gradient-to-r from-rose-950/70 via-emerald-950/40 to-slate-900 border-rose-400/60 shadow-lg"
+            : "bg-slate-900/90 border-slate-700/80 hover:border-rose-400/50"
+        }`;
+        card.innerHTML = `
+          <div class="flex items-center gap-3.5">
+            <div class="w-16 h-16 rounded-2xl bg-slate-950/80 border border-slate-700 flex items-center justify-center shrink-0">${b.svg}</div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h4 class="font-black text-white text-base tracking-wide">${escapeHtml(b.name)}</h4>
+                ${isCleared ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-extrabold">✓ ĐÃ HẠ GỤC</span>` : ''}
+                ${b.isFinal ? `<span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[10px] font-extrabold">FINAL BOSS</span>` : ''}
+              </div>
+              <div class="text-xs text-slate-300 mt-0.5">${escapeHtml(b.subtitle)}</div>
+              <div class="flex items-center gap-3 text-[11px] font-bold mt-1.5">
+                <span class="text-rose-300">HP: ${b.hp}</span>
+                <span class="text-emerald-300">${b.qCount} câu</span>
+                <span class="text-amber-300">+${b.rewardXp} XP</span>
+              </div>
+            </div>
+          </div>
+          <button data-pick-boss="${b.id}" type="button" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-rose-600 to-orange-600 hover:from-rose-500 hover:to-orange-500 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow transition">
+            <i data-lucide="swords" class="w-4 h-4"></i>
+            <span>${isCleared ? "Tái Đấu Boss Này" : "Khiêu Chiến Ngay"}</span>
+          </button>
+        `;
+        grid.appendChild(card);
+      });
+
+      grid.querySelectorAll("[data-pick-boss]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const bid = btn.getAttribute("data-pick-boss");
+          const boss = BOSSES.find(b => b.id === bid);
+          document.getElementById("modal-boss").classList.add("hidden");
+          if (boss) launchBossBattle(boss);
+        });
+      });
+
+      document.getElementById("modal-boss").classList.remove("hidden");
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function launchBossBattle(boss) {
+      let pool = [];
+      if (boss.stage === 0) {
+        const mcqs = shuffleArray(GAME_DATA.mcqs).slice(0, 10);
+        const tfs = shuffleArray(GAME_DATA.tfs).slice(0, 2);
+        const shorts = shuffleArray(GAME_DATA.shorts).slice(0, 4);
+        pool = shuffleArray([...mcqs, ...tfs, ...shorts]);
+      } else if (boss.stage === 6) {
+        pool = shuffleArray(OBJECTIVE_ITEMS).slice(0, boss.qCount);
+      } else {
+        const stageQs = OBJECTIVE_ITEMS.filter(q => q.stage === boss.stage);
+        pool = shuffleArray(stageQs).slice(0, Math.min(boss.qCount, stageQs.length));
+      }
+      startGame({
+        mode: "boss",
+        title: `⚔️ Đấu Boss: ${boss.name}`,
+        questions: pool,
+        allowRetryLoop: true,
+        bossData: boss
+      });
+    }
+
+    // =========================================================================
+    // ESSAY WORKSHOP
+    // =========================================================================
+    let curEssayIdx = 0;
+    function openEssayLab(idx = 0) {
+      stopTimers();
+      curEssayIdx = idx;
+      renderEssayView();
+      showView("view-essay");
+    }
+
+    function renderEssayView() {
+      const e = GAME_DATA.essays[curEssayIdx];
+      const tabs = document.getElementById("essay-tabs");
+      tabs.innerHTML = "";
+      GAME_DATA.essays.forEach((item, i) => {
+        const done = getQState(item.uid).mastered;
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = `px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+          i === curEssayIdx
+            ? "bg-indigo-500 text-white border-indigo-400"
+            : done
+              ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/30"
+              : "bg-slate-800 text-slate-300 border-slate-700 hover:border-indigo-400"
+        }`;
+        b.textContent = `${item.subject === "su" ? "Sử" : "Địa"} ${item.subject === "su" ? item.num : item.num - 4}${done ? " ✓" : ""}`;
+        b.addEventListener("click", () => { curEssayIdx = i; renderEssayView(); });
+        tabs.appendChild(b);
+      });
+
+      const isDone = getQState(e.uid).mastered;
+      document.getElementById("essay-topic-badge").textContent = e.topic;
+      document.getElementById("essay-done-badge").classList.toggle("hidden", !isDone);
+      document.getElementById("essay-question").textContent = e.question;
+      document.getElementById("essay-hint-text").textContent = e.thinkingPrompt;
+      document.getElementById("essay-hint-box").classList.add("hidden");
+      document.getElementById("essay-rubric-box").classList.add("hidden");
+
+      const rList = document.getElementById("essay-rubric-list");
+      rList.innerHTML = e.rubric.map(r => `<li>${escapeHtml(r)}</li>`).join("");
+
+      const draftEl = document.getElementById("essay-draft");
+      draftEl.value = (profile.essayDrafts && profile.essayDrafts[e.uid]) || "";
+
+      document.getElementById("btn-essay-done-text").textContent = isDone
+        ? "Đã hoàn thành câu này ✓"
+        : "Đánh dấu đã nắm vững (+30 XP)";
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // GAMEPLAY ENGINE
+    // =========================================================================
+    let game = null;
+    let timerInterval = null;
+
+    function stopTimers() {
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      document.getElementById("sticky-timer-bar").classList.add("hidden");
+    }
+
+    function startGame({ mode, title, questions, allowRetryLoop = true, totalExamSeconds = 0, bossData = null, examEssays = [] }) {
+      stopTimers();
+      if (!questions.length) {
+        showToast("Không có câu hỏi nào trong chế độ này!");
+        return;
+      }
+      game = {
+        mode,
+        title,
+        queue: questions.map(q => ({ q, isRetry: false })),
+        idx: 0,
+        combo: 0,
+        maxCombo: 0,
+        roundXp: 0,
+        correctCount: 0,
+        totalAnswered: 0,
+        wrongQueue: [],
+        allowRetryLoop,
+        history: [],
+        locked: false,
+        powerups: { p5050: 2, hint: 3, shield: 1 },
+        shieldActive: false,
+        timeLeft: totalExamSeconds,
+        totalExamSeconds,
+        examEssays,
+        boss: bossData ? {
+          data: bossData,
+          hp: bossData.hp,
+          maxHp: bossData.hp,
+          playerHearts: 5,
+          maxHearts: 5,
+          defeated: false,
+          playerLost: false
+        } : null,
+        currentShuffledOpts: [],
+        currentShuffledTf: [],
+        tfSelections: {}
+      };
+
+      document.getElementById("game-mode-title").textContent = title;
+      document.getElementById("powerups-bar").classList.toggle("hidden", mode === "exam");
+
+      const bossPanel = document.getElementById("boss-arena-panel");
+      if (game.boss) {
+        bossPanel.classList.remove("hidden");
+        document.getElementById("boss-player-name").textContent = `${profile.name} (${profile.cls})`;
+        document.getElementById("boss-name-label").textContent = game.boss.data.name;
+        document.getElementById("boss-avatar-box").innerHTML = game.boss.data.svg;
+        document.getElementById("boss-quote").textContent = game.boss.data.intro;
+        document.getElementById("boss-combat-log").textContent = "Trả lời đúng để tấn công Boss!";
+        updateBossHud();
+      } else {
+        bossPanel.classList.add("hidden");
+      }
+
+      showView("view-game");
+      if (totalExamSeconds > 0) startExamTimer();
+      renderCurrentQuestion();
+    }
+
+    function updateBossHud() {
+      if (!game || !game.boss) return;
+      const b = game.boss;
+      const hpPct = Math.max(0, Math.round((b.hp / b.maxHp) * 100));
+      document.getElementById("boss-hp-text").textContent = `${Math.max(0, b.hp)}/${b.maxHp} HP`;
+      document.getElementById("boss-hp-bar").style.width = hpPct + "%";
+      document.getElementById("boss-hearts-label").textContent = `${b.playerHearts}/${b.maxHearts} Tim`;
+      let h = "";
+      for (let i = 0; i < b.maxHearts; i++) {
+        h += i < b.playerHearts ? `<span class="text-rose-500">❤️</span>` : `<span class="opacity-25 grayscale">🖤</span>`;
+      }
+      document.getElementById("boss-player-hearts").innerHTML = h;
+    }
+
+    function startExamTimer() {
+      const bar = document.getElementById("sticky-timer-bar");
+      const val = document.getElementById("sticky-timer-val");
+      document.getElementById("sticky-timer-label").textContent = "Thời gian Thi Thử còn lại";
+      bar.classList.remove("hidden");
+      const upd = () => {
+        const m = Math.floor(game.timeLeft / 60);
+        const s = game.timeLeft % 60;
+        val.textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      };
+      upd();
+      timerInterval = setInterval(() => {
+        game.timeLeft--;
+        upd();
+        if (game.timeLeft <= 0) {
+          stopTimers();
+          showToast("Hết giờ làm bài Thi Thử!");
+          finishGame();
+        }
+      }, 1000);
+    }
+
+    function updateGameHud() {
+      document.getElementById("game-q-counter").textContent = `Câu ${game.idx + 1} / ${game.queue.length}`;
+      const pct = Math.round((game.idx / game.queue.length) * 100);
+      document.getElementById("game-progress-bar").style.width = pct + "%";
+      document.getElementById("game-combo-text").textContent = game.shieldActive ? `Combo ${game.combo} 🛡️` : `Combo ${game.combo}`;
+      document.getElementById("game-round-xp").textContent = `+${game.roundXp} XP`;
+
+      document.getElementById("pu-5050-cnt").textContent = game.powerups.p5050;
+      document.getElementById("pu-hint-cnt").textContent = game.powerups.hint;
+      document.getElementById("pu-shield-cnt").textContent = game.powerups.shield;
+
+      const curQ = game.queue[game.idx].q;
+      document.getElementById("pu-5050").disabled = game.locked || curQ.type !== "mcq" || game.powerups.p5050 <= 0;
+      document.getElementById("pu-hint").disabled = game.locked || game.powerups.hint <= 0 || !document.getElementById("hint-box").classList.contains("hidden");
+      document.getElementById("pu-shield").disabled = game.locked || game.shieldActive || game.powerups.shield <= 0;
+    }
+
+    function renderCurrentQuestion() {
+      const entry = game.queue[game.idx];
+      const q = entry.q;
+      game.locked = false;
+      game.tfSelections = {};
+      updateGameHud();
+
+      const st = getQState(q.uid);
+      const mTag = document.getElementById("q-mastery-tag");
+      if (st.mastered) {
+        mTag.textContent = "Đã hoàn thành ✓";
+        mTag.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+      } else if (st.everWrong && st.streak === 1) {
+        mTag.textContent = "Đúng thêm 1 lần để chốt!";
+        mTag.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40";
+      } else if (st.wrongActive) {
+        mTag.textContent = "Câu hay sai — tập trung!";
+        mTag.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40";
+      } else {
+        mTag.textContent = "Câu mới";
+        mTag.className = "text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700";
+      }
+
+      const subName = q.subject === "su" ? "Lịch Sử" : "Địa Lí";
+      const typeLabel = q.type === "mcq" ? "Trắc nghiệm" : q.type === "tf" ? "Đúng / Sai" : "Trả lời ngắn";
+      document.getElementById("q-origin-badge").textContent = `${subName} • ${typeLabel} • Câu ${q.num}`;
+      document.getElementById("q-retry-badge").classList.toggle("hidden", !entry.isRetry);
+
+      document.getElementById("hint-box").classList.add("hidden");
+      document.getElementById("feedback-box").classList.add("hidden");
+      document.getElementById("question-card").classList.remove("anim-shake");
+
+      const mcqWrap = document.getElementById("mcq-options-wrap");
+      const tfWrap = document.getElementById("tf-items-wrap");
+      const tfSubmitWrap = document.getElementById("tf-submit-wrap");
+      const shortWrap = document.getElementById("short-answer-wrap");
+      const passageBox = document.getElementById("q-passage-box");
+
+      mcqWrap.classList.add("hidden");
+      tfWrap.classList.add("hidden");
+      tfSubmitWrap.classList.add("hidden");
+      shortWrap.classList.add("hidden");
+      passageBox.classList.add("hidden");
+
+      if (q.type === "mcq") {
+        document.getElementById("q-text").textContent = q.question;
+        mcqWrap.classList.remove("hidden");
+
+        const shuffled = shuffleArray(q.options);
+        game.currentShuffledOpts = shuffled;
+        const displayLabels = ["A", "B", "C", "D"];
+        mcqWrap.innerHTML = "";
+
+        shuffled.forEach((opt, i) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.dataset.optIndex = String(i);
+          btn.className = "option-btn w-full text-left p-3.5 sm:p-4 rounded-2xl bg-slate-900/85 border border-slate-700/90 flex items-start gap-3 focus:outline-none";
+          btn.innerHTML = `
+            <span class="opt-letter w-7 h-7 rounded-lg bg-slate-800 border border-slate-600 text-emerald-300 font-extrabold text-xs flex items-center justify-center shrink-0">${displayLabels[i]}</span>
+            <span class="text-sm sm:text-[15px] text-slate-100 leading-snug font-medium pt-0.5 flex-1">${escapeHtml(opt.text)}</span>
+          `;
+          btn.addEventListener("click", () => evaluateMcq(i));
+          mcqWrap.appendChild(btn);
+        });
+      } else if (q.type === "tf") {
+        document.getElementById("q-text").textContent = q.title;
+        if (q.passage && q.passage.length) {
+          passageBox.innerHTML = q.passage.map(p => `<p>${escapeHtml(p)}</p>`).join("");
+          passageBox.classList.remove("hidden");
+        }
+        tfWrap.classList.remove("hidden");
+        tfSubmitWrap.classList.remove("hidden");
+        document.getElementById("btn-submit-tf").disabled = true;
+
+        const shuffledTf = shuffleArray(q.items);
+        game.currentShuffledTf = shuffledTf;
+        const subLabels = ["a", "b", "c", "d"];
+        tfWrap.innerHTML = "";
+
+        shuffledTf.forEach((item, i) => {
+          const row = document.createElement("div");
+          row.dataset.tfRow = String(i);
+          row.className = "rounded-2xl bg-slate-900/85 border border-slate-700/90 p-3.5 sm:p-4 space-y-2 transition";
+          row.innerHTML = `
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+              <div class="flex-1 text-sm text-slate-100 leading-relaxed">
+                <span class="font-extrabold text-emerald-300 mr-1">${subLabels[i]})</span>
+                <span>${escapeHtml(item.text)}</span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0 pt-1 sm:pt-0">
+                <button type="button" data-tf-pick="${i}" data-val="true" class="tf-pick-btn px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-emerald-500/20 border border-slate-700 text-xs font-bold text-slate-300 transition">Đúng</button>
+                <button type="button" data-tf-pick="${i}" data-val="false" class="tf-pick-btn px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-rose-500/20 border border-slate-700 text-xs font-bold text-slate-300 transition">Sai</button>
+              </div>
+            </div>
+            <div class="tf-row-status hidden text-xs font-bold"></div>
+          `;
+          tfWrap.appendChild(row);
+        });
+
+        tfWrap.querySelectorAll(".tf-pick-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            if (game.locked) return;
+            const rIdx = Number(btn.getAttribute("data-tf-pick"));
+            const val = btn.getAttribute("data-val") === "true";
+            game.tfSelections[rIdx] = val;
+
+            const row = tfWrap.querySelector(`[data-tf-row="${rIdx}"]`);
+            row.querySelectorAll(".tf-pick-btn").forEach(b => {
+              const bVal = b.getAttribute("data-val") === "true";
+              if (bVal === val) {
+                b.className = val
+                  ? "tf-pick-btn px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 border border-emerald-400 text-xs font-extrabold shadow transition"
+                  : "tf-pick-btn px-3.5 py-2 rounded-xl bg-rose-500 text-white border border-rose-400 text-xs font-extrabold shadow transition";
+              } else {
+                b.className = "tf-pick-btn px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-400 transition";
+              }
+            });
+            document.getElementById("btn-submit-tf").disabled = Object.keys(game.tfSelections).length < 4;
+          });
+        });
+      } else if (q.type === "short") {
+        document.getElementById("q-text").textContent = q.question;
+        shortWrap.classList.remove("hidden");
+        const inp = document.getElementById("short-input");
+        inp.value = "";
+        inp.disabled = false;
+        document.getElementById("btn-submit-short").disabled = false;
+        setTimeout(() => inp.focus(), 60);
+      }
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function evaluateMcq(chosenIdx) {
+      if (game.locked) return;
+      game.locked = true;
+      const entry = game.queue[game.idx];
+      const q = entry.q;
+      const opts = game.currentShuffledOpts;
+      const correctIdx = opts.findIndex(o => o.key === q.ans);
+      const isCorrect = chosenIdx === correctIdx;
+
+      const btns = document.querySelectorAll("#mcq-options-wrap .option-btn");
+      btns.forEach((btn, i) => {
+        btn.disabled = true;
+        if (i === correctIdx) {
+          btn.classList.add("border-emerald-400", "bg-emerald-500/20", "ring-2", "ring-emerald-400/40");
+          btn.querySelector(".opt-letter").className = "opt-letter w-7 h-7 rounded-lg bg-emerald-500 text-slate-950 font-black text-xs flex items-center justify-center shrink-0";
+        } else if (i === chosenIdx && !isCorrect) {
+          btn.classList.add("border-rose-400", "bg-rose-500/20", "ring-2", "ring-rose-400/40");
+          btn.querySelector(".opt-letter").className = "opt-letter w-7 h-7 rounded-lg bg-rose-500 text-white font-black text-xs flex items-center justify-center shrink-0";
+        } else {
+          btn.classList.add("opacity-50");
+        }
+      });
+
+      finalizeResult(entry, isCorrect, `Đáp án đúng: ${opts[correctIdx].text}. ${q.hint}`, opts[chosenIdx].text, opts[correctIdx].text);
+    }
+
+    function evaluateTf() {
+      if (game.locked) return;
+      game.locked = true;
+      const entry = game.queue[game.idx];
+      const q = entry.q;
+      const items = game.currentShuffledTf;
+      let rightCount = 0;
+
+      items.forEach((item, i) => {
+        const picked = game.tfSelections[i];
+        const ok = picked === item.ans;
+        if (ok) rightCount++;
+        const row = document.querySelector(`[data-tf-row="${i}"]`);
+        row.querySelectorAll(".tf-pick-btn").forEach(b => b.disabled = true);
+        const statusEl = row.querySelector(".tf-row-status");
+        statusEl.classList.remove("hidden");
+        if (ok) {
+          row.classList.add("border-emerald-500/50", "bg-emerald-500/10");
+          statusEl.className = "tf-row-status text-xs font-bold text-emerald-300";
+          statusEl.textContent = `✓ Chính xác (${item.ans ? "Đúng" : "Sai"})`;
+        } else {
+          row.classList.add("border-rose-500/50", "bg-rose-500/10");
+          statusEl.className = "tf-row-status text-xs font-bold text-rose-300";
+          statusEl.textContent = `✗ Chưa đúng — Đáp án là: ${item.ans ? "Đúng" : "Sai"}`;
+        }
+      });
+
+      document.getElementById("tf-submit-wrap").classList.add("hidden");
+      finalizeResult(entry, rightCount === 4, `Bạn làm đúng ${rightCount}/4 ý. ${q.hint}`, `${rightCount}/4 ý`, "4/4 ý đúng");
+    }
+
+    function normalizeShort(s) {
+      return String(s || "").trim().toLowerCase().replace(/\s+/g, "").replace(/\./g, "").replace(/–|—/g, "-");
+    }
+
+    function evaluateShort() {
+      if (game.locked) return;
+      const inp = document.getElementById("short-input");
+      const rawVal = inp.value.trim();
+      if (!rawVal) {
+        showToast("Hãy nhập số liệu câu trả lời trước khi kiểm tra!");
+        inp.focus();
+        return;
+      }
+      game.locked = true;
+      inp.disabled = true;
+      document.getElementById("btn-submit-short").disabled = true;
+
+      const entry = game.queue[game.idx];
+      const q = entry.q;
+      const normInput = normalizeShort(rawVal);
+      const isCorrect = q.accept.some(a => normalizeShort(a) === normInput);
+
+      finalizeResult(entry, isCorrect, `Đáp án chuẩn: ${q.ansDisplay}. ${q.hint}`, rawVal, q.ansDisplay);
+    }
+
+    function applyBossCombat(isCorrect, qType) {
+      const b = game.boss;
+      if (!b) return;
+      const avatarBox = document.getElementById("boss-avatar-box");
+      const combatLog = document.getElementById("boss-combat-log");
+      const quoteEl = document.getElementById("boss-quote");
+      avatarBox.classList.remove("anim-boss-hit");
+      void avatarBox.offsetWidth;
+
+      if (isCorrect) {
+        const baseDmg = qType === "tf" ? 26 : 14;
+        const isCrit = game.combo >= 3;
+        const dmg = isCrit ? Math.round(baseDmg * 1.45) : baseDmg;
+        b.hp = Math.max(0, b.hp - dmg);
+        avatarBox.classList.add("anim-boss-hit");
+        combatLog.className = "text-xs font-black text-emerald-300 min-h-[18px]";
+        combatLog.textContent = isCrit ? `⚡ CHÍ MẠNG! Gây -${dmg} HP cho Boss!` : `⚔️ Tấn công trúng đích! -${dmg} HP!`;
+        const hq = b.data.hitQuotes;
+        quoteEl.textContent = b.hp === 0 ? "“KHÔNGGGG! Ngươi đã đánh bại ta hoàn toàn!”" : hq[Math.floor(Math.random() * hq.length)];
+        SoundFX.bossHit(isCrit);
+
+        if (b.hp <= 0) {
+          b.defeated = true;
+          if (!profile.defeatedBosses.includes(b.data.id)) profile.defeatedBosses.push(b.data.id);
+          profile.xp += b.data.rewardXp;
+          game.roundXp += b.data.rewardXp;
+        }
+      } else {
+        if (game.shieldActive) {
+          combatLog.className = "text-xs font-extrabold text-cyan-300 min-h-[18px]";
+          combatLog.textContent = "🛡️ Khiên Bảo Vệ đã đỡ trọn đòn phản công của Boss!";
+        } else {
+          b.playerHearts = Math.max(0, b.playerHearts - 1);
+          combatLog.className = "text-xs font-black text-rose-400 min-h-[18px]";
+          combatLog.textContent = "💥 Boss phản đòn! Bạn mất 1 Tim ❤️!";
+          const aq = b.data.attackQuotes;
+          quoteEl.textContent = aq[Math.floor(Math.random() * aq.length)];
+          if (b.playerHearts <= 0) b.playerLost = true;
+        }
+      }
+      updateBossHud();
+    }
+
+    function finalizeResult(entry, isCorrect, explanation, chosenSummary, correctSummary) {
+      const q = entry.q;
+      game.totalAnswered++;
+      recordAnswer(q.uid, isCorrect);
+
+      let earnedXp = 0;
+      let shieldUsed = false;
+
+      if (isCorrect) {
+        game.correctCount++;
+        game.combo++;
+        if (game.combo > game.maxCombo) game.maxCombo = game.combo;
+        if (game.combo > (profile.bestStreak || 0)) profile.bestStreak = game.combo;
+        const mult = game.combo >= 10 ? 3 : game.combo >= 5 ? 2 : 1;
+        earnedXp = (q.type === "tf" ? 25 : 15) * mult;
+        game.roundXp += earnedXp;
+        profile.xp = (profile.xp || 0) + earnedXp;
+
+        if (game.mode !== "exam" && game.combo > 0 && game.combo % 5 === 0) {
+          game.powerups.p5050++;
+          showToast(`🔥 Combo ${game.combo}! Tặng thêm +1 lượt 50/50!`);
+        }
+        if (game.boss) applyBossCombat(true, q.type);
+        else SoundFX.correct(game.combo);
+      } else {
+        if (game.boss) applyBossCombat(false, q.type);
+        if (game.shieldActive) {
+          game.shieldActive = false;
+          shieldUsed = true;
+          showToast("🛡️ Khiên Bảo Vệ đã giữ nguyên Combo và đỡ đòn!");
+        } else {
+          game.combo = 0;
+        }
+        if (game.allowRetryLoop && !game.wrongQueue.some(x => x.uid === q.uid)) {
+          game.wrongQueue.push(q);
+        }
+        document.getElementById("question-card").classList.add("anim-shake");
+        SoundFX.wrong();
+      }
+
+      saveStorage();
+      updateHeader();
+      updateGameHud();
+
+      game.history.push({ q, isCorrect, chosenSummary, correctSummary });
+
+      const fb = document.getElementById("feedback-box");
+      const fbTitle = document.getElementById("feedback-title");
+      const fbXp = document.getElementById("feedback-xp");
+      const fbDesc = document.getElementById("feedback-desc");
+      const fbRequeue = document.getElementById("feedback-requeue-note");
+
+      fb.classList.remove("hidden", "bg-emerald-500/15", "border-emerald-400/40", "bg-rose-500/15", "border-rose-400/40", "border");
+      if (isCorrect) {
+        fb.classList.add("bg-emerald-500/15", "border", "border-emerald-400/40");
+        fbTitle.innerHTML = `<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400"></i><span class="text-emerald-300">Chính xác tuyệt đối!</span>`;
+        fbXp.textContent = `+${earnedXp} XP`;
+        fbXp.className = "text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/25 text-emerald-200";
+        fbRequeue.classList.add("hidden");
+      } else {
+        fb.classList.add("bg-rose-500/15", "border", "border-rose-400/40");
+        fbTitle.innerHTML = `<i data-lucide="x-circle" class="w-5 h-5 text-rose-400"></i><span class="text-rose-300">${shieldUsed ? "Chưa đúng (Khiên đã đỡ đòn!)" : "Chưa chính xác — Xem lại kiến thức nhé!"}</span>`;
+        fbXp.textContent = "+0 XP";
+        fbXp.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-500/25 text-rose-200";
+        fbRequeue.classList.toggle("hidden", !game.allowRetryLoop);
+      }
+      fbDesc.textContent = explanation;
+
+      const bossEnded = game.boss && (game.boss.defeated || game.boss.playerLost);
+      const isLast = bossEnded || game.idx >= game.queue.length - 1;
+      document.getElementById("btn-next-label").textContent = bossEnded
+        ? (game.boss.defeated ? "🏆 Kết Liễu Boss — Xem Chiến Tích" : "💔 Xem Kết Quả Trận Đấu")
+        : (isLast ? "Xem kết quả lượt chơi" : "Câu tiếp theo");
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function nextQuestion() {
+      if (!game || !game.locked) return;
+      if (game.boss && (game.boss.defeated || game.boss.playerLost)) { finishGame(); return; }
+      if (game.idx < game.queue.length - 1) {
+        game.idx++;
+        renderCurrentQuestion();
+      } else {
+        finishGame();
+      }
+    }
+
+    function finishGame() {
+      stopTimers();
+      profile.roundsPlayed = (profile.roundsPlayed || 0) + 1;
+      saveStorage();
+      updateHeader();
+
+      const stats = getMasteryStats();
+      const acc = game.totalAnswered ? Math.round((game.correctCount / game.totalAnswered) * 100) : 0;
+      const rematchBtn = document.getElementById("btn-res-rematch-boss");
+      rematchBtn.classList.add("hidden");
+      const examEssayBox = document.getElementById("res-exam-essays");
+      examEssayBox.classList.add("hidden");
+
+      if (game.mode === "boss" && game.boss) {
+        rematchBtn.classList.remove("hidden");
+        if (game.boss.defeated) {
+          document.getElementById("res-title").textContent = `🏆 HẠ GỤC ${game.boss.data.name}!`;
+          document.getElementById("res-subtitle").textContent = `Chiến thắng rực rỡ! Bạn nhận thưởng +${game.boss.data.rewardXp} XP và mở khóa Huy Hiệu Diệt Boss.`;
+        } else if (game.boss.playerLost) {
+          document.getElementById("res-title").textContent = `💔 ${game.boss.data.name} Phản Công Thành Công!`;
+          document.getElementById("res-subtitle").textContent = `Boss còn ${game.boss.hp}/${game.boss.maxHp} HP. Gỡ điểm câu sai rồi tái đấu phục thù ngay!`;
+        } else {
+          document.getElementById("res-title").textContent = `⚔️ Hết Lượt — ${game.boss.data.name} Còn ${game.boss.hp} HP!`;
+          document.getElementById("res-subtitle").textContent = "Tăng chuỗi Combo để tung đòn chí mạng và hạ gục Boss ở lần tái đấu!";
+        }
+        document.getElementById("res-stat1-label").textContent = "Chính xác";
+        document.getElementById("res-stat1-val").textContent = acc + "%";
+      } else if (game.mode === "exam") {
+        const score10 = Math.round((game.correctCount / Math.max(1, game.queue.length)) * 1000) / 100;
+        document.getElementById("res-title").textContent = `Điểm Phần Khách Quan: ${score10.toFixed(2)} / 10`;
+        document.getElementById("res-subtitle").textContent = "Xem thêm 2 câu Tự luận gợi ý bên dưới để tự kiểm tra phần trình bày!";
+        document.getElementById("res-stat1-label").textContent = "Điểm khách quan";
+        document.getElementById("res-stat1-val").textContent = score10.toFixed(2);
+
+        if (game.examEssays && game.examEssays.length) {
+          examEssayBox.classList.remove("hidden");
+          document.getElementById("res-exam-essays-list").innerHTML = game.examEssays.map((e, idx) => `
+            <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-700 space-y-2">
+              <div class="font-bold text-white text-sm">Câu tự luận ${idx + 1} (${escapeHtml(e.topic)}): ${escapeHtml(e.question)}</div>
+              <details class="text-xs text-slate-300">
+                <summary class="cursor-pointer font-bold text-emerald-300 hover:text-emerald-200">Bấm để mở đáp án chuẩn đối chiếu</summary>
+                <ul class="mt-2 space-y-1.5 list-disc pl-5 leading-relaxed">${e.rubric.map(r => `<li>${escapeHtml(r)}</li>`).join("")}</ul>
+              </details>
+            </div>
+          `).join("");
+        }
+      } else {
+        document.getElementById("res-title").textContent = stats.pct === 100
+          ? "🎉 CHÚC MỪNG HOÀN THÀNH 100% ĐỀ CƯƠNG!"
+          : acc >= 85 ? "Phong Độ Đỉnh Cao!" : "Hoàn Thành Lượt Chơi!";
+        document.getElementById("res-subtitle").textContent = game.wrongQueue.length > 0
+          ? `Bạn còn ${game.wrongQueue.length} câu sai trong lượt này — bấm Gỡ Điểm ngay để xử lý dứt điểm!`
+          : `Tuyệt vời! Không sai câu nào trong lượt này (+${game.roundXp} XP).`;
+        document.getElementById("res-stat1-label").textContent = "Độ chính xác";
+        document.getElementById("res-stat1-val").textContent = acc + "%";
+      }
+
+      document.getElementById("res-stat2-val").textContent = `${game.correctCount}/${game.totalAnswered}`;
+      document.getElementById("res-stat3-val").textContent = String(game.maxCombo);
+      document.getElementById("res-stat4-val").textContent = `${stats.pct}%`;
+
+      const retryBtn = document.getElementById("btn-res-retry-wrong");
+      if (game.wrongQueue.length > 0) {
+        retryBtn.classList.remove("hidden");
+        document.getElementById("btn-res-retry-text").textContent = `Gỡ Điểm ${game.wrongQueue.length} Câu Sai Ngay`;
+      } else {
+        retryBtn.classList.add("hidden");
+      }
+
+      const reviewList = document.getElementById("res-review-list");
+      document.getElementById("res-review-count").textContent = `${game.history.length} câu đã làm`;
+      reviewList.innerHTML = "";
+      game.history.forEach((h, i) => {
+        const div = document.createElement("div");
+        div.className = `p-3 rounded-2xl border text-xs sm:text-sm ${h.isCorrect ? "bg-emerald-500/10 border-emerald-500/30" : "bg-rose-500/10 border-rose-500/30"}`;
+        const qText = h.q.type === "tf" ? h.q.title : h.q.question;
+        const subLbl = h.q.subject === "su" ? "Sử" : "Địa";
+        div.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-bold text-white">${i + 1}. [${subLbl} - Câu ${h.q.num}] ${escapeHtml(qText.slice(0, 115))}${qText.length > 115 ? "..." : ""}</div>
+            <span class="shrink-0 font-extrabold ${h.isCorrect ? "text-emerald-400" : "text-rose-400"}">${h.isCorrect ? "ĐÚNG" : "SAI"}</span>
+          </div>
+          ${!h.isCorrect ? `<div class="mt-1 text-xs text-slate-300">Bạn chọn/nhập: <span class="text-rose-300">${escapeHtml(h.chosenSummary)}</span> • Đáp án: <span class="text-emerald-300 font-semibold">${escapeHtml(h.correctSummary)}</span></div>` : ""}
+        `;
+        reviewList.appendChild(div);
+      });
+
+      showView("view-result");
+      const celebrate = (game.boss && game.boss.defeated) || (!game.boss && (acc >= 80 || stats.pct === 100));
+      if (celebrate) {
+        SoundFX.victory();
+        if (typeof confetti === "function") {
+          confetti({ particleCount: stats.pct === 100 || (game.boss && game.boss.defeated) ? 140 : 70, spread: 75, origin: { y: 0.6 } });
+        }
+      }
+    }
+
+    // =========================================================================
+    // MODALS: MATRIX & CERTIFICATE
+    // =========================================================================
+    function openMatrixModal() {
+      const body = document.getElementById("matrix-body");
+      body.innerHTML = "";
+
+      STAGES.forEach(st => {
+        const qs = ALL_ITEMS.filter(q => q.stage === st.id);
+        const sec = document.createElement("div");
+        sec.className = "space-y-2";
+        sec.innerHTML = `<div class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">${escapeHtml(st.title)}</div>`;
+        const wrap = document.createElement("div");
+        wrap.className = "grid grid-cols-6 sm:grid-cols-10 md:grid-cols-12 gap-1.5";
+        qs.forEach((q, idx) => {
+          const qsState = getQState(q.uid);
+          let cls = "bg-slate-800 text-slate-300 border-slate-700 hover:border-emerald-400";
+          if (qsState.mastered) cls = "bg-emerald-500/25 text-emerald-200 border-emerald-400/60";
+          else if (qsState.wrongActive) cls = "bg-rose-500/25 text-rose-200 border-rose-400/60";
+          else if (qsState.everWrong && qsState.streak > 0) cls = "bg-amber-500/25 text-amber-200 border-amber-400/60";
+
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = `h-9 rounded-lg border text-xs font-bold transition ${cls}`;
+          if (q.type === "mcq") b.textContent = `${q.subject === "su" ? "S" : "Đ"}${q.num}`;
+          else if (q.type === "tf") b.textContent = `ĐS${idx + 1}`;
+          else if (q.type === "short") b.textContent = `N${q.num}`;
+          else b.textContent = `TL${q.num}`;
+          b.title = q.question || q.title;
+          b.addEventListener("click", () => {
+            document.getElementById("modal-matrix").classList.add("hidden");
+            if (q.type === "essay") {
+              openEssayLab(q.num - 1);
+            } else {
+              startGame({ mode: "single", title: `Ôn Nhanh: ${q.subject === "su" ? "Sử" : "Địa"} Câu ${q.num}`, questions: [q], allowRetryLoop: true });
+            }
+          });
+          wrap.appendChild(b);
+        });
+        sec.appendChild(wrap);
+        body.appendChild(sec);
+      });
+
+      document.getElementById("modal-matrix").classList.remove("hidden");
+    }
+
+    function openCertModal() {
+      const stats = getMasteryStats();
+      const bossesDown = (profile.defeatedBosses || []).length;
+      document.getElementById("cert-student-name").textContent = profile.name;
+      document.getElementById("cert-student-class").textContent = "Lớp " + profile.cls;
+      document.getElementById("cert-mastery").textContent = `${stats.mastered}/65 (${stats.pct}%)`;
+      document.getElementById("cert-bosses").textContent = `${bossesDown}/7`;
+      document.getElementById("cert-xp").textContent = String(profile.xp || 0);
+      document.getElementById("cert-rank").textContent = getRank(stats.pct);
+      document.getElementById("cert-status-title").textContent = stats.pct === 100
+        ? "HOÀN THÀNH 100% ĐỀ CƯƠNG"
+        : "TIẾN ĐỘ CHINH PHỤC ĐỀ CƯƠNG";
+      document.getElementById("cert-note").textContent = stats.pct === 100
+        ? "Chúc mừng! Bạn đã hoàn thành trọn vẹn 100% đề cương Lịch sử & Địa lí 8 Học kỳ 1."
+        : `Còn ${65 - stats.mastered} mục nữa để hoàn thành 100% đề cương!`;
+      document.getElementById("cert-date").textContent = `Ngày ghi nhận: ${new Date().toLocaleDateString("vi-VN")}`;
+      document.getElementById("modal-cert").classList.remove("hidden");
+      if (stats.pct === 100 && typeof confetti === "function") {
+        confetti({ particleCount: 120, spread: 80, origin: { y: 0.55 } });
+      }
+    }
+
+    // =========================================================================
+    // QUICK MODE LAUNCHERS
+    // =========================================================================
+    function launchFull58() {
+      startGame({
+        mode: "full",
+        title: "📚 Chế Độ Full Đề Cương (58 Câu Khách Quan)",
+        questions: shuffleArray(OBJECTIVE_ITEMS),
+        allowRetryLoop: true
+      });
+    }
+
+    function launchAutoMastery() {
+      const wrongs = OBJECTIVE_ITEMS.filter(q => getQState(q.uid).wrongActive);
+      const learning = OBJECTIVE_ITEMS.filter(q => { const s = getQState(q.uid); return !s.mastered && !s.wrongActive && s.everWrong; });
+      const unseen = OBJECTIVE_ITEMS.filter(q => { const s = getQState(q.uid); return !s.mastered && !s.wrongActive && !s.everWrong; });
+      let pool = [...shuffleArray(wrongs), ...shuffleArray(learning), ...shuffleArray(unseen)];
+      if (!pool.length) {
+        showToast("Bạn đã hoàn thành hết 58 câu khách quan! Bắt đầu lượt ôn tổng hợp.");
+        pool = shuffleArray(OBJECTIVE_ITEMS);
+      }
+      startGame({
+        mode: "auto",
+        title: "Chinh Phục 100% (Tự động chọn câu còn lại)",
+        questions: pool.slice(0, 15),
+        allowRetryLoop: true
+      });
+    }
+
+    function launchWrongDrill() {
+      const wrongs = OBJECTIVE_ITEMS.filter(q => getQState(q.uid).wrongActive);
+      if (!wrongs.length) {
+        showToast("Tuyệt vời! Hiện tại bạn không còn câu sai nào tồn đọng.");
+        return;
+      }
+      startGame({
+        mode: "wrong",
+        title: "Diệt Câu Sai (Xử Lý Dứt Điểm)",
+        questions: shuffleArray(wrongs),
+        allowRetryLoop: true
+      });
+    }
+
+    function launchMockExam() {
+      const suMcq = shuffleArray(GAME_DATA.mcqs.filter(q => q.subject === "su")).slice(0, 10);
+      const diaMcq = shuffleArray(GAME_DATA.mcqs.filter(q => q.subject === "dia")).slice(0, 6);
+      const suTf = shuffleArray(GAME_DATA.tfs.filter(q => q.subject === "su")).slice(0, 1);
+      const diaTf = shuffleArray(GAME_DATA.tfs.filter(q => q.subject === "dia")).slice(0, 1);
+      const shorts = shuffleArray(GAME_DATA.shorts).slice(0, 4);
+
+      const suEssay = shuffleArray(GAME_DATA.essays.filter(e => e.subject === "su"))[0];
+      const diaEssay = shuffleArray(GAME_DATA.essays.filter(e => e.subject === "dia"))[0];
+
+      startGame({
+        mode: "exam",
+        title: "Thi Thử Cuối HK1 (16 TN + 2 Đ/S + 4 TLN)",
+        questions: [...suMcq, ...diaMcq, ...suTf, ...diaTf, ...shorts],
+        allowRetryLoop: false,
+        totalExamSeconds: 15 * 60,
+        examEssays: [suEssay, diaEssay]
+      });
+    }
+
+    // =========================================================================
+    // INIT & LISTENERS
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      loadStorage();
+      renderSavedProfiles();
+      if (window.lucide) lucide.createIcons();
+
+      document.getElementById("login-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("input-name").value.trim();
+        const cls = document.getElementById("input-class").value.trim();
+        const err = document.getElementById("login-error");
+        if (name.length < 2 || cls.length < 1) {
+          err.textContent = "Vui lòng nhập đầy đủ Họ và tên và Lớp để lưu tiến độ.";
+          err.classList.remove("hidden");
+          return;
+        }
+        err.classList.add("hidden");
+        SoundFX.init();
+        getOrCreateProfile(name, cls);
+        enterHub();
+      });
+
+      document.getElementById("btn-logo-home").addEventListener("click", () => {
+        if (!document.getElementById("view-game").classList.contains("hidden")) {
+          openConfirm("Rời lượt chơi hiện tại?", "Tiến độ các câu bạn đã trả lời vẫn được lưu tự động.", () => enterHub());
+        } else {
+          enterHub();
+        }
+      });
+
+      document.getElementById("btn-sound-toggle").addEventListener("click", () => {
+        SoundFX.muted = !SoundFX.muted;
+        const btn = document.getElementById("btn-sound-toggle");
+        btn.innerHTML = `<i data-lucide="${SoundFX.muted ? "volume-x" : "volume-2"}" class="w-4 h-4"></i>`;
+        if (window.lucide) lucide.createIcons();
+        showToast(SoundFX.muted ? "Đã tắt âm thanh" : "Đã bật âm thanh");
+      });
+
+      document.getElementById("btn-switch-user").addEventListener("click", () => {
+        stopTimers();
+        renderSavedProfiles();
+        showView("view-login");
+      });
+
+      // Quick modes
+      document.getElementById("mode-boss-raid").addEventListener("click", openBossModal);
+      document.getElementById("mode-full-58").addEventListener("click", launchFull58);
+      document.getElementById("mode-essay-lab").addEventListener("click", () => openEssayLab(0));
+      document.getElementById("mode-auto-mastery").addEventListener("click", launchAutoMastery);
+      document.getElementById("mode-wrong-drill").addEventListener("click", launchWrongDrill);
+      document.getElementById("mode-mock-exam").addEventListener("click", launchMockExam);
+
+      // Modals
+      document.getElementById("btn-close-boss").addEventListener("click", () => document.getElementById("modal-boss").classList.add("hidden"));
+      document.getElementById("btn-open-matrix").addEventListener("click", openMatrixModal);
+      document.getElementById("btn-open-cert").addEventListener("click", openCertModal);
+      document.getElementById("btn-close-matrix").addEventListener("click", () => document.getElementById("modal-matrix").classList.add("hidden"));
+      document.getElementById("btn-close-cert").addEventListener("click", () => document.getElementById("modal-cert").classList.add("hidden"));
+      document.getElementById("btn-print-cert").addEventListener("click", () => window.print());
+
+      document.getElementById("btn-reset-progress").addEventListener("click", () => {
+        openConfirm("Đặt lại toàn bộ tiến độ?", `Tất cả tiến độ 65 mục, Boss đã hạ và XP của ${profile.name} (${profile.cls}) sẽ về 0.`, () => {
+          profile.xp = 0;
+          profile.bestStreak = 0;
+          profile.roundsPlayed = 0;
+          profile.defeatedBosses = [];
+          profile.essayDrafts = {};
+          profile.progress = {};
+          saveStorage();
+          enterHub();
+          showToast("Đã đặt lại tiến độ về 0%");
+        });
+      });
+
+      document.getElementById("btn-confirm-cancel").addEventListener("click", closeConfirm);
+      document.getElementById("btn-confirm-ok").addEventListener("click", () => {
+        const cb = confirmCallback;
+        closeConfirm();
+        if (cb) cb();
+      });
+
+      // Gameplay controls
+      document.getElementById("btn-exit-game").addEventListener("click", () => {
+        openConfirm("Quay về Bảng Điều Khiển?", "Các câu bạn đã làm trong lượt này đã được lưu vào tiến độ.", () => enterHub());
+      });
+      document.getElementById("btn-submit-tf").addEventListener("click", evaluateTf);
+      document.getElementById("btn-submit-short").addEventListener("click", evaluateShort);
+      document.getElementById("btn-next-q").addEventListener("click", nextQuestion);
+
+      document.getElementById("pu-5050").addEventListener("click", () => {
+        if (!game || game.locked || game.powerups.p5050 <= 0) return;
+        const q = game.queue[game.idx].q;
+        if (q.type !== "mcq") return;
+        const wrongIdxs = game.currentShuffledOpts.map((o, i) => ({ o, i })).filter(x => x.o.key !== q.ans).map(x => x.i);
+        const toHide = shuffleArray(wrongIdxs).slice(0, 2);
+        const btns = document.querySelectorAll("#mcq-options-wrap .option-btn");
+        toHide.forEach(i => { btns[i].disabled = true; btns[i].classList.add("opacity-20", "pointer-events-none"); });
+        game.powerups.p5050--;
+        SoundFX.powerup();
+        updateGameHud();
+        document.getElementById("pu-5050").disabled = true;
+      });
+
+      document.getElementById("pu-hint").addEventListener("click", () => {
+        if (!game || game.locked || game.powerups.hint <= 0) return;
+        document.getElementById("hint-text").textContent = game.queue[game.idx].q.hint;
+        document.getElementById("hint-box").classList.remove("hidden");
+        game.powerups.hint--;
+        SoundFX.powerup();
+        updateGameHud();
+      });
+
+      document.getElementById("pu-shield").addEventListener("click", () => {
+        if (!game || game.locked || game.shieldActive || game.powerups.shield <= 0) return;
+        game.shieldActive = true;
+        game.powerups.shield--;
+        SoundFX.powerup();
+        showToast("🛡️ Đã bật Khiên Bảo Vệ!");
+        updateGameHud();
+      });
+
+      // Essay Workshop
+      document.getElementById("btn-exit-essay").addEventListener("click", enterHub);
+      document.getElementById("btn-essay-hint").addEventListener("click", () => {
+        document.getElementById("essay-hint-box").classList.toggle("hidden");
+        SoundFX.powerup();
+      });
+      document.getElementById("btn-essay-reveal").addEventListener("click", () => {
+        document.getElementById("essay-rubric-box").classList.toggle("hidden");
+      });
+      document.getElementById("essay-draft").addEventListener("input", (ev) => {
+        const e = GAME_DATA.essays[curEssayIdx];
+        if (!profile.essayDrafts) profile.essayDrafts = {};
+        profile.essayDrafts[e.uid] = ev.target.value;
+        saveStorage();
+      });
+      document.getElementById("btn-essay-mark-done").addEventListener("click", () => {
+        const e = GAME_DATA.essays[curEssayIdx];
+        const st = getQState(e.uid);
+        if (!st.mastered) {
+          st.mastered = true;
+          profile.xp = (profile.xp || 0) + 30;
+          saveStorage();
+          updateHeader();
+          SoundFX.correct(3);
+          showToast(`✓ Đã đánh dấu hoàn thành Tự luận (+30 XP)!`);
+          renderEssayView();
+        } else {
+          showToast("Bạn đã hoàn thành câu tự luận này rồi!");
+        }
+      });
+      document.getElementById("btn-essay-next").addEventListener("click", () => {
+        curEssayIdx = (curEssayIdx + 1) % GAME_DATA.essays.length;
+        renderEssayView();
+      });
+
+      // Result listeners
+      document.getElementById("btn-res-retry-wrong").addEventListener("click", () => {
+        if (!game || !game.wrongQueue.length) return;
+        const retryQs = shuffleArray(game.wrongQueue);
+        startGame({ mode: "retry", title: "🔄 Vòng Gỡ Điểm Câu Sai", questions: retryQs, allowRetryLoop: true });
+        game.queue.forEach(item => { item.isRetry = true; });
+        renderCurrentQuestion();
+      });
+      document.getElementById("btn-res-rematch-boss").addEventListener("click", () => {
+        if (game && game.boss) launchBossBattle(game.boss.data);
+      });
+      document.getElementById("btn-res-continue").addEventListener("click", launchAutoMastery);
+      document.getElementById("btn-res-hub").addEventListener("click", enterHub);
+
+      // Keyboard shortcuts
+      document.addEventListener("keydown", (e) => {
+        if (document.getElementById("view-game").classList.contains("hidden") || !game) return;
+        if (game.locked) {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); nextQuestion(); }
+          return;
+        }
+        const q = game.queue[game.idx].q;
+        if (q.type === "short" && e.key === "Enter") {
+          e.preventDefault();
+          evaluateShort();
+          return;
+        }
+        if (q.type === "mcq") {
+          const map = { "1": 0, "2": 1, "3": 2, "4": 3, "a": 0, "b": 1, "c": 2, "d": 3 };
+          const k = e.key.toLowerCase();
+          if (k in map) {
+            const btn = document.querySelectorAll("#mcq-options-wrap .option-btn")[map[k]];
+            if (btn && !btn.disabled) evaluateMcq(map[k]);
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>
